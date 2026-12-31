@@ -16,7 +16,7 @@ The tests and what they should print are upstream's, in rattle/tests/windows. Th
   programs  the same two, with programs/differences.py
 
 --wine is for a machine with Linux: std/run_wine.py takes the place of run.ps1, and the parts that need PowerShell are left out.
-Wine is not Windows, so what passes there is no record of anything.
+Wine is not Windows, so what passes there is no record of anything. A program that ends on a breakpoint may spin there.
 """
 import os
 import re
@@ -31,7 +31,7 @@ GROUPS = ("small", "library", "std", "programs")
 SMALL = {"win": "", "imports": "imports", "callbacks": "callbacks", "gaps": "gaps", "signal": "signal", "image": "image"}
 # The parts that call PowerShell, which Wine does not have.
 POWERSHELL = {"imports/exports", "image/the DLL is not there"}
-SECONDS = 3600
+SECONDS = 1800
 
 
 def parts(text: str) -> dict[str, str]:
@@ -78,7 +78,12 @@ class Results:
 def ran(command: list[str], **options) -> bytes:
     """What a command writes to its output. What it writes as an error goes to the log of the run."""
     print("+", *command, flush=True)
-    return subprocess.run(command, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, timeout=SECONDS, check=False, **options).stdout
+    try:
+        return subprocess.run(command, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, timeout=SECONDS, check=False, **options).stdout
+    except subprocess.TimeoutExpired as late:
+        # What did not come is missing in the comparison, so this is a failure there.
+        print(f"no end after {SECONDS} s", flush=True)
+        return late.stdout or b""
 
 
 def small(folder: Path, results: Results, wine: bool) -> None:
