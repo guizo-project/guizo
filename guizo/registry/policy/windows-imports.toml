@@ -1,0 +1,7 @@
+# Copyright 2026 Caio Figueirôa
+# SPDX-License-Identifier: Apache-2.0
+
+[[divergence]]
+path = "rattle/compiler/backend/windows/check/windows_imports.py"
+kind = "modified"
+reason = "The list that it writes keeps the line that says what Guizo changed in it. Without that, the check of the list failed."

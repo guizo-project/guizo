@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 # Copyright 2026 Open Rattle contributors
 # SPDX-License-Identifier: Apache-2.0
+# Modified by the Guizo project: the list that it writes keeps the line that says what Guizo changed.
 """windows_imports.py [--write | --check] [FOLDER]: the closed list of Windows functions that a program may import.
 
 The list is `src/windows/known_imports.rt` of `compiler/backend/abi/ffi/foreign`. Its source is the interface that `std`
@@ -18,6 +19,7 @@ import os, re, sys
 
 HEAD = """// Copyright 2026 Open Rattle contributors
 // SPDX-License-Identifier: Apache-2.0
+// Modified by the Guizo project: the functions that `Command` calls.
 
 //! The Windows functions that a program may import: a closed list, the DLL and the name of each. Windows code
 //! declares them in `unsafe extern "win64"` blocks, and the link refuses a function that is not here (see
