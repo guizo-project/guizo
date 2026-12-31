@@ -6,3 +6,9 @@ text = "The check of the list of Windows functions failed on a line that says wh
 files = [
   "rattle/compiler/backend/windows/check/windows_imports.py",
 ]
+
+[[tests]]
+text = "Four tests of the standard library start programs that only Linux has, or print what only Linux tells of a program that ended. The comparison of the tests on Windows now says so of each."
+files = [
+  "rattle/tests/windows/std/differences.py",
+]

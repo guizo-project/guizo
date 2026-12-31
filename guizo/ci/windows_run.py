@@ -12,7 +12,7 @@ or if nothing ran.
 The tests and what they should print are upstream's, in rattle/tests/windows. This only starts them and puts the results together:
   small     each `run.cmd`, whose output has a part `== NAME` for each program. Each part is compared with the one in `expected.txt`.
   library   library/run.py
-  std       std/run.ps1, and std/compare.py
+  std       std/run.ps1, and std/compare.py with std/differences.py
   programs  the same two, with programs/differences.py
 
 --wine is for a machine with Linux: std/run_wine.py takes the place of run.ps1, and the parts that need PowerShell are left out.
@@ -150,7 +150,7 @@ def main() -> int:
         elif group == "library":
             library(folder, results, wine)
         elif group == "std":
-            compared("std", folder, results, wine, [])
+            compared("std", folder, results, wine, [str(TESTS / "std" / "differences.py")])
         else:
             compared("programs", folder, results, wine, [str(TESTS / "programs" / "differences.py")])
         after = len(results.passed), len(results.known), len(results.failed)
