@@ -17,7 +17,11 @@ toolchain=$(realpath "${1:?$usage}")
 antt=$(realpath "${2:?$usage}")
 times=$(realpath "${3:?$usage}")
 shift 3
-cd "$(dirname "$0")/../../rattle"
+tools=$(cd "$(dirname "$0")" && pwd)
+version=$(sed -n 's/^version: //p' "$toolchain/BUILD-INFO")
+release=$(sed -n 's/^commit: //p' "$toolchain/BUILD-INFO")
+: "${version:?$toolchain/BUILD-INFO names no version}" "${release:?$toolchain/BUILD-INFO names no commit}"
+cd "$tools/../../rattle"
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 export ANTT_CACHE_DIR=$work/antt-cache
@@ -36,8 +40,17 @@ written sources "$began"
 began=$(date +%s)
 rm -rf build/stage1 build/linkers
 mkdir -p build/stage1 build/linkers
+# A compiler of a release can be older than these sources. older_compiler.py takes out what it does not know, for this stage
+# alone, and puts it back.
+aside=$work/aside
+if [ "$release" != "$(git rev-parse HEAD)" ]; then
+  git rev-parse --quiet --verify "$release^{commit}" > /dev/null 2>&1 || git fetch --quiet --depth 1 origin "refs/tags/$version"
+  trap 'python3 "$tools/older_compiler.py" restore "$aside"; rm -rf "$work"' EXIT
+  python3 "$tools/older_compiler.py" lay "$release" "$aside"
+fi
 compile "$toolchain/bin/rattle" build/stage1 compiler/cli/bootstrap
 link "$toolchain/bin/rattle" build/stage1 bootstrap
+python3 "$tools/older_compiler.py" restore "$aside"
 written compiler "$began"
 
 for linker; do

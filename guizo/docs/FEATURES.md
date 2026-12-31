@@ -2,7 +2,7 @@
 
 # What works today
 
-This page has 153 things that you may look for in a language. 117 work, 27 work in part, and 9 are not there yet.
+This page has 153 things that you may look for in a language. 117 work, 29 work in part, and 7 are not there yet.
 
 | State | What it takes |
 |---|---|
@@ -212,6 +212,6 @@ Most of this is not our work. Of the 117 that work, 82 came with Rattle, which A
 
 - **Programs for Linux on x86-64**: works<br>**Shown by:** [`run-proved-crate`](../../guizo/toolchain/try.sh)<br>**From:** Guizo<br>The record of the run names the systems that it was tried on.
 - **AnTT, the checker, on Linux on ARM64**: works<br>**Shown by:** [`build (linux)`](../../guizo/ci/antt-smoke.sh)<br>**From:** Guizo<br>The recorded run built Rattle's checker, checked its library, refused a false statement and passed all five test jobs on Linux on ARM64.
+- **Programs for ARM64**: partly<br>**Shown by:** [main.rt](../../rattle/compiler/cli/link_arm64/src/main.rt), [issue 27](https://github.com/guizo-lang/guizo/issues/27)<br>**From:** [Rattle](https://github.com/anthropics/rattle)<br>The program `link_arm64` of this tree turns the objects of a program into one for Linux on ARM64, and nothing about it is proved. The workflow `arm64` runs such programs there, and there is no record of it yet. The compiler to download does not have it, and there is nothing for macOS or for Windows on ARM64.
 - **AnTT, the checker, on macOS**: partly<br>**Shown by:** [ANTT_ON_A_MAC.md](../../guizo/docs/ANTT_ON_A_MAC.md)<br>**From:** Guizo<br>On Apple silicon it builds, checks its library and refuses a false statement. The December 25 run had 45 launcher failures and two elaborator failures. The full macOS test matrix still awaits a passing run.
-- **Programs for ARM64**: not yet<br>**Shown by:** [what says so](../../guizo/docs/GUARANTEES.md), [issue 27](https://github.com/guizo-lang/guizo/issues/27)
-- **Programs for Windows**: not yet<br>**Shown by:** [what says so](../../guizo/docs/KNOWN_LIMITATIONS.md)<br>The repository checks out there. The compiler does not run there.
+- **Programs for Windows**: partly<br>**Shown by:** [main.rt](../../rattle/compiler/cli/link_windows/src/main.rt)<br>**From:** [Rattle](https://github.com/anthropics/rattle)<br>The program `link_windows` of this tree makes programs for Windows on Linux, and nothing about them is proved. The workflow `windows` runs them there, and there is no record of it yet. The compiler to download does not have it, and the compiler does not run on Windows.
