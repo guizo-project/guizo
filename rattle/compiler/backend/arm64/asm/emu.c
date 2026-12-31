@@ -1,5 +1,6 @@
 /* Copyright 2026 Qubitpage
  * SPDX-License-Identifier: Apache-2.0
+ * From the fork lambda-world/rattle-zen at commit 7ba930c0d, which has it from qubitpage/rattle-windows.
  *
  * x86-64 Linux's system calls on ARM64 Linux, which has other numbers, has only the newer of two calls that do the same,
  * and lays out a few structures and flags otherwise. No relocations, no C library and no data of its own that changes. */

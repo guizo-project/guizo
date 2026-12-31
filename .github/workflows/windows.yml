@@ -65,6 +65,7 @@ jobs:
         run: guizo/ci/windows.sh "$TOOLCHAIN" out/antt out-windows
       - name: How long it took
         if: always()
+        shell: bash
         run: |
           [ ! -f out-windows/times.tsv ] || {
             echo "| Step | Seconds |"

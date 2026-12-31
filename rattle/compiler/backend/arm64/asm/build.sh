@@ -1,4 +1,7 @@
 #!/bin/bash
+# Copyright 2026 Qubitpage
+# SPDX-License-Identifier: Apache-2.0
+# From the fork lambda-world/rattle-zen at commit 7ba930c0d, which has it from qubitpage/rattle-windows.
 # Makes src/blob.rt from entry.S and emu.c. Needs aarch64-linux-gnu-gcc and its binutils.
 set -e
 cd "$(dirname "$0")"

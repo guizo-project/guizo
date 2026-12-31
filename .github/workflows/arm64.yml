@@ -67,6 +67,7 @@ jobs:
         run: guizo/ci/arm64.sh "$TOOLCHAIN" out/antt out-arm64
       - name: How long it took
         if: always()
+        shell: bash
         run: |
           [ ! -f out-arm64/times.tsv ] || {
             echo "| Step | Seconds |"
@@ -114,6 +115,7 @@ jobs:
           exit "${status:-0}"
       - name: What the run showed
         if: always()
+        shell: bash
         run: |
           [ ! -f results/programs.txt ] || {
             echo "### The programs for Linux, on ARM64"

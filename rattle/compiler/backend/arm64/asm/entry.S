@@ -1,5 +1,6 @@
 // Copyright 2026 Qubitpage
 // SPDX-License-Identifier: Apache-2.0
+// From the fork lambda-world/rattle-zen at commit 7ba930c0d, which has it from qubitpage/rattle-windows.
 //
 // The system calls of the runtime and of std, on ARM64 Linux and Android. Translated code calls this as x86-64 code calls
 // `_windows_system_call` on Windows: x86-64 Linux's number in rax (x0), the arguments in rdi, rsi, rdx, r10, r8, r9

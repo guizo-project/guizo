@@ -1,0 +1,8 @@
+# Copyright 2026 Caio Figueirôa
+# SPDX-License-Identifier: Apache-2.0
+
+[[tests]]
+text = "The check of the list of Windows functions failed on a line that says who changed the list. The script that writes the list now writes that line too."
+files = [
+  "rattle/compiler/backend/windows/check/windows_imports.py",
+]
