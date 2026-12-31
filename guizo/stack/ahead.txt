@@ -19,7 +19,6 @@ notes/src/store.rs: this project, guizo/changes/notes-ids.md
 notes/src/tests.rs: this project, guizo/changes/notes-ids.md
 postgres/src/migrate.rs: this project, guizo/changes/migration-record.md
 postgres/src/migrate_tests.rs: this project, guizo/changes/migration-record.md
-regex-lite/src/nfa.rs: this project, guizo/changes/hash-seeds.md
 rpc/src/format.rs: this project, guizo/changes/hash-seeds.md
 rpc/src/tests.rs: this project, guizo/changes/hash-seeds.md
 rpc/src/upload.rs: this project, guizo/changes/hash-seeds.md
