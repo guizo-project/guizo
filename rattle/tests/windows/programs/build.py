@@ -1,7 +1,8 @@
 # Copyright 2026 Open Rattle contributors
 # SPDX-License-Identifier: Apache-2.0
+# Modified by the Guizo project: --arm64.
 
-"""build.py [--linux] [--jobs N] [--only KEY,KEY...] [--folders FOLDER,FOLDER...] COMPILER LINKER RATTLE OUT: builds each
+"""build.py [--linux | --arm64] [--jobs N] [--only KEY,KEY...] [--folders FOLDER,FOLDER...] COMPILER LINKER RATTLE OUT: builds each
 `program_test` of the FOLDERs of tests/ (tests/programs and tests/library, if it is not given) for Windows into OUT/exe/KEY.exe,
 and writes OUT/manifest.json for run.ps1 and ../std/compare.py.
 
@@ -12,7 +13,10 @@ names are built first, once each, into OUT/crates (for Windows, unless it is wit
 With --linux, the same programs are built for Linux with `rattle link` (LINKER is not used), run here as `program_test` runs them, and
 their results are written to OUT/linux.results in run.ps1's format. compare.py then says whether this harness agrees with Bazel on Linux,
 so that a difference on Windows is not a mistake of the harness. .github/workflows/rattle-programs.yml does that for every folder that
-has programs. Nothing is proved in either case, and each program is built by the baseline generator alone.
+has programs.
+
+With --arm64, the objects are those of --linux, and LINKER is the program `link_arm64`, which turns their code into that of ARM64. Nothing
+runs here: ../../arm64/run.py runs them on such a machine. Nothing is proved in any of the three cases, and each program is built by the baseline generator alone.
 """
 import argparse, base64, concurrent.futures, hashlib, json, os, shutil, signal as signals, subprocess, subprocess as sp, sys, tempfile, time
 from functools import cache
@@ -20,11 +24,13 @@ from pathlib import Path
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--linux", action="store_true")
+ap.add_argument("--arm64", action="store_true")
 ap.add_argument("--jobs", type=int, default=12)
 ap.add_argument("--only", default="")
 ap.add_argument("--folders", default="programs,library")
 ap.add_argument("compiler"); ap.add_argument("linker"); ap.add_argument("rattle"); ap.add_argument("out")
 a = ap.parse_args()
+a.linux = a.linux or a.arm64  # The same sources, the same objects, and the same programs that do not apply.
 here = os.path.dirname(os.path.abspath(__file__))
 rattle, out, compiler, linker = (os.path.abspath(p) for p in (a.rattle, a.out, a.compiler, a.linker))
 os.makedirs(out, exist_ok=True)
@@ -130,10 +136,10 @@ def build_crate(label, log):
 
 def build_program(p):
     log = []
-    exe = os.path.join(out, "exe", p["key"] + (".lin" if a.linux else ".exe"))
+    exe = os.path.join(out, "exe", p["key"] + (".arm64" if a.arm64 else ".lin" if a.linux else ".exe"))
     os.makedirs(os.path.dirname(exe), exist_ok=True)
     stamp = Path(exe + ".key")
-    key = build_key(p, compiler) if a.linux else build_key(p, compiler, linker)
+    key = build_key(p, compiler) if a.linux and not a.arm64 else build_key(p, compiler, linker)
     if can_reuse(stamp, key, [exe]):
         return "built", ""
     below = closure(p["deps"])
@@ -147,7 +153,7 @@ def build_program(p):
     extra = ["--table-space", str(p["table_space"])] if p["table_space"] else []
     if a.linux:
         extra += ["--stack-size", str(p["stack_size"])] if p["stack_size"] else []
-        words = [compiler, "link", "--unproved"] + extra + ["--library-crates", names, "--crate-name", p["name"], "--output", exe] + objects
+        words = ([linker, "link", "--unproved", "--target", "aarch64-linux"] if a.arm64 else [compiler, "link", "--unproved"]) + extra + ["--library-crates", names, "--crate-name", p["name"], "--output", exe] + objects
     else:
         words = [linker, "link", "--unproved", "--target", "x86_64-windows"] + extra + ["--library-crates", names, "--crate-name", p["name"],
                  "--output", exe] + objects
@@ -277,7 +283,7 @@ def main():
                 entry["output_file"] = "inputs/" + p["key"] + ".expected"
         manifest.append(entry)
     json.dump(manifest, open(os.path.join(out, "manifest.json"), "w", encoding="utf-8"), indent=1)
-    if a.linux:
+    if a.linux and not a.arm64:
         import resource
         # Some programs end by a signal on purpose, one of them with a stack of 20 GB of address space. A core dump of that
         # through a pipe (systemd-coredump) takes minutes, and a limit of 0 does not stop such a dump, but 1 does (core(5)).
