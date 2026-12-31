@@ -7,12 +7,15 @@
 
 //! The client of `http2` against this server, over a socket.
 
+use std::io::{Cursor, Read, Write};
 use std::net::{SocketAddr, TcpListener, TcpStream};
+use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 use http::response::Response;
 use http::router::Router;
 use http2::client::{Client, Error};
+use http2::frame::{self, Frame};
 
 use crate::{serve, Call, Handler};
 
@@ -90,4 +93,48 @@ fn what_http2_does_not_allow_is_not_sent_and_the_limit_of_a_body_holds() {
     client.set_max_body(1000);
     assert_eq!(client.send("GET", "http", "a", "/big", &[], b""), Err(Error::TooLong));
     assert_eq!(client.send("GET", "http", "a", "/hi/x", &[], b""), Err(Error::Over));
+}
+
+/// A server that is a list of bytes, and keeps what the client writes.
+struct Scripted {
+    input: Cursor<Vec<u8>>,
+    output: Arc<Mutex<Vec<u8>>>,
+}
+
+impl Read for Scripted {
+    fn read(&mut self, buffer: &mut [u8]) -> std::io::Result<usize> {
+        self.input.read(buffer)
+    }
+}
+
+impl Write for Scripted {
+    fn write(&mut self, bytes: &[u8]) -> std::io::Result<usize> {
+        self.output.lock().unwrap().extend_from_slice(bytes);
+        Ok(bytes.len())
+    }
+
+    fn flush(&mut self) -> std::io::Result<()> {
+        Ok(())
+    }
+}
+
+#[test]
+fn the_window_gets_back_the_padding_of_a_frame_too() {
+    let mut input = Vec::new();
+    frame::encode(&Frame::Settings { ack: false, params: Vec::new() }, &mut input);
+    // `:status 200` is one byte of the static table.
+    let headers = Frame::Headers { stream: 1, end_stream: false, end_headers: true, priority: None, block: vec![0x88] };
+    frame::encode(&headers, &mut input);
+    // DATA of 9 bytes on stream 1, padded: the length of the padding, 3 bytes of data, 5 of padding.
+    input.extend_from_slice(&[0, 0, 9, 0, 8, 0, 0, 0, 1, 5, b'a', b'b', b'c', 0, 0, 0, 0, 0]);
+    frame::encode(&Frame::Data { stream: 1, end_stream: true, data: Vec::new() }, &mut input);
+    let output = Arc::new(Mutex::new(Vec::new()));
+    let mut client = Client::new(Scripted { input: Cursor::new(input), output: Arc::clone(&output) }).unwrap();
+    assert_eq!(client.send("GET", "http", "a", "/", &[], b"").unwrap().body, b"abc");
+    let written = output.lock().unwrap().clone();
+    for stream in [0, 1] {
+        let mut update = Vec::new();
+        frame::encode(&Frame::WindowUpdate { stream, increment: 9 }, &mut update);
+        assert!(written.windows(update.len()).any(|it| it == update.as_slice()), "stream {}", stream);
+    }
 }

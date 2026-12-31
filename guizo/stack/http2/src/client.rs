@@ -91,6 +91,8 @@ pub struct Client<S: Read + Write> {
     decoder: Decoder,
     // Bytes that were read and are not yet a whole frame.
     input: Vec<u8>,
+    // The length of the payload of the last frame, with its padding.
+    length: usize,
     next: u32,
     max_frame: usize,
     initial_window: i64,
@@ -107,6 +109,7 @@ impl<S: Read + Write> Client<S> {
             encoder: Encoder::new(true),
             decoder: Decoder::new(DEFAULT_TABLE_SIZE, MAX_HEADERS),
             input: Vec::new(),
+            length: 0,
             next: 1,
             max_frame: frame::DEFAULT_MAX_FRAME_SIZE as usize,
             initial_window: WINDOW,
@@ -280,10 +283,9 @@ impl<S: Read + Write> Client<S> {
                         answer.idle = 0;
                     }
                 }
-                // Give back what the data took of the two windows. A padded frame takes more than its data,
-                // and this client does not count the padding.
-                if length > 0 {
-                    let increment = length as u32;
+                // Give back what the frame took of the two windows, which counts its padding.
+                if self.length > 0 {
+                    let increment = self.length as u32;
                     self.put(&Frame::WindowUpdate { stream: 0, increment })?;
                     if stream == answer.stream && !end_stream {
                         self.put(&Frame::WindowUpdate { stream, increment })?;
@@ -424,6 +426,7 @@ impl<S: Read + Write> Client<S> {
             match frame::decode(&self.input, frame::DEFAULT_MAX_FRAME_SIZE) {
                 Ok(Some((found, used))) => {
                     self.input = self.input[used..].to_vec();
+                    self.length = used - frame::HEADER_LEN;
                     return Ok(found);
                 }
                 Ok(None) => {}
