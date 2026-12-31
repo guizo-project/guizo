@@ -50,7 +50,7 @@ name = 'C:\nothing\escaped'
 since = 2026-12-31T06:30:00-03:00
 
 [servers.alpha]
-host = "10.0.0.1"
+host = "db.example"
 weight = -3
 
 [servers."be ta"]
