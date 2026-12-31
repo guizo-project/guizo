@@ -27,3 +27,6 @@ toml/src/reader.rs: this project, guizo/changes/hash-seeds.md
 ui-live/src/session.rs: this project, guizo/changes/hash-seeds.md
 ui-terminal/src/layout.rs: this project, guizo/changes/hash-seeds.md
 ws/src/hub.rs: this project, guizo/changes/hash-seeds.md
+http2/src/client.rs: this project, guizo/changes/http2-client.md
+http2/src/lib.rs: this project, guizo/changes/http2-client.md
+server/src/tests/h2_client.rs: this project, guizo/changes/http2-client.md

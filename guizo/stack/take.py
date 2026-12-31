@@ -326,6 +326,10 @@ EDITS |= {
     )
     for file, tests in SERVER_ONLY_RUSTC.items()
 }
+EDITS["server/src/tests.rs"] = (
+    "this note was added, and the tests that catch a panic or start themselves again left to `rustc`, and one module of tests was declared",
+    [*EDITS["server/src/tests.rs"][1], ("mod h2;\n", "mod h2;\n// Added by the Guizo project: the client of `http2` against this server.\nmod h2_client;\n")],
+)
 EDITS["server/src/tests/h2.rs"] = (
     "this note was added, a comment after an address for leak-scan, and the test that catches a panic left to `rustc`",
     [*EDITS["server/src/tests/h2.rs"][1], ('("10.0.0.1", "x"), ("a:", "\\u{e9}")] {\n',  # leakscan:allow private-ipv4

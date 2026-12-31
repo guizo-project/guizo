@@ -2,7 +2,7 @@
 //
 // From Open Rattle (https://github.com/openrattleorg/rattle), stack/server/src/tests.rs, commit
 // bb6e3cf11ffa11708186ffb9928490b528d508d2, under Apache-2.0.
-// Modified by the Guizo project: this note was added, and the tests that catch a panic or start themselves again left to `rustc`.
+// Modified by the Guizo project: this note was added, and the tests that catch a panic or start themselves again left to `rustc`, and one module of tests was declared.
 
 //! The properties the crate doc claims: each answer through `handle` on an
 //! in-memory stream, and the whole server over a real loopback socket.
@@ -1518,6 +1518,8 @@ fn a_handler_sees_the_client_address_over_a_socket_and_none_on_a_pipe() {
 }
 
 mod h2;
+// Added by the Guizo project: the client of `http2` against this server.
+mod h2_client;
 #[cfg(any(unix, windows))]
 mod asynch;
 #[cfg(any(unix, windows))]

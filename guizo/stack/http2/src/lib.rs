@@ -2,7 +2,7 @@
 //
 // From Open Rattle (https://github.com/openrattleorg/rattle), stack/http2/src/lib.rs, commit
 // bb6e3cf11ffa11708186ffb9928490b528d508d2, under Apache-2.0.
-// Modified by the Guizo project: this note was added, and nothing else changed.
+// Modified by the Guizo project: this note was added, and the side of a client was added (`client`).
 
 //! `http2`: HTTP/2 for the Rattle back end. See issue #272.
 //!
@@ -16,9 +16,12 @@
 //! transport's half and nothing of WebSockets: the setting, and a stream
 //! that is a tunnel (`conn::Connection::tunnel`).
 //!
+//! The side of a client is `client`, over any stream that reads and writes.
+//!
 //! Like the rest of `stack/`, these files use Rattle's Rust dialect (`.rs`),
 //! so Rattle builds them; contracts come when moved to `.rt`.
 
+pub mod client;
 pub mod conn;
 pub mod frame;
 pub mod hpack;

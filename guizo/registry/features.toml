@@ -971,7 +971,7 @@ run = "stack"
 test = "server::tests::h2::http_1_and_http_2_clients_share_a_port"
 file = "guizo/stack/server/src/lib.rs"
 shows = "The same port speaks HTTP/2 with prior knowledge"
-note = "The side of a server only: `server` speaks it over a socket. `client` speaks HTTP/1.1 alone. Tested, not proved."
+note = "`server` speaks it over a socket, and `http2::client` asks over any stream, one request at a time. No recorded run has the tests of that client yet. The library `client` speaks HTTP/1.1 alone. Tested, not proved."
 
 [[feature]]
 area = "network"
