@@ -80,6 +80,11 @@ commits_public_before = [
   "0dfe3786ba8c4f075a53c5ff00079673bf39d23d",  # issue 285
   "3a2678f5730b4f47667a7727f1c43ff7457c857b",  # issue 286
   "df172ad61dc661ff371387491f532bde2cd371ae",  # issue 287
+  # Two pull requests that were squashed. The commits of their author had the private address. The forge signs a squashed
+  # commit with the address that the author's account shows, so the merge published it, and that was our mistake, not the
+  # author's. A merge keeps the commits as they were sent, so pull requests are merged and not squashed since then.
+  "2965448f3076f453af4951cb788199997202892d",
+  "c34885976a207a18c7b2b5b457cc626a54c4ebe9",
 ]
 
 [[divergence]]
