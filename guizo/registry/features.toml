@@ -1035,7 +1035,7 @@ state = "partly"
 origin = "guizo"
 file = "guizo/ci/rust-caller/main.rs"
 shows = "fn a_program_in_rust_calls_a_library_made_with_guizo"
-note = "A program in Rust is linked with the library through `rattle imports` and `rattle link --image`, and its test calls it. No recorded run has that test yet. No verdict covers the program."
+note = "A program in Rust is linked with the library through `rattle imports` and `rattle link --image`, and its test calls it. `guizo/stack/record.py` lists that test as `rust_caller::a_program_in_rust_calls_a_library_made_with_guizo`, and no recorded run has it yet. No verdict covers the program."
 
 [[feature]]
 area = "foreign"

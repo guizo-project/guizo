@@ -57,7 +57,7 @@ def git(*arguments: str) -> str:
 
 
 class RecordTest(unittest.TestCase):
-    def run_of(self, guizo: list[str], rust: list[str], free: tuple[str, str] = ("none", "0")) -> dict:
+    def run_of(self, guizo: list[str], rust: list[str], free: tuple[str, str] = ("none", "0"), called: str = "") -> dict:
         with tempfile.TemporaryDirectory() as work:
             out = Path(work, "out")
             (out / "log").mkdir(parents=True)
@@ -72,6 +72,8 @@ class RecordTest(unittest.TestCase):
             rows += [f"free\tguizo\tbuilt\t{free[0]}\t\t\t\t", f"free\trust\tbuilt\tran\t{free[1]}\t0\t0\t"]
             (out / "log" / "free.rust.results").write_text(
                 "".join(f"ok free::t{n}\n" for n in range(int(free[1]))), encoding="utf-8")
+            if called:
+                (out / "rust-caller.results").write_text(called, encoding="utf-8")
             (out / "results.tsv").write_text("\n".join(rows) + "\n", encoding="utf-8")
             with mock.patch.object(record, "git", git):
                 return record.record(Path(work), RUN)
@@ -94,6 +96,13 @@ class RecordTest(unittest.TestCase):
 
     def test_a_library_with_no_test_with_guizo_has_none_with_rustc(self):
         self.refused("free.guizo.results", BOTH, BOTH, free=("none", "1"))
+
+    def test_the_test_of_the_program_in_rust_is_recorded_and_its_absence_refused(self):
+        name = "rust_caller::a_program_in_rust_calls_a_library_made_with_guizo"
+        with mock.patch.dict(SOURCES, {"guizo/ci/rust-caller.sh": ""}):
+            self.refused("rust-caller.results", BOTH, BOTH + ONLY)
+            made = self.run_of(BOTH, BOTH + ONLY, called=f"ok {name}\n")
+        self.assertEqual(made["passed"], ["a::tests::plain", name])
 
 
 class WorkflowTest(unittest.TestCase):

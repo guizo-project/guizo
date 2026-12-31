@@ -68,7 +68,7 @@ jobs:
         if: ${{ !cancelled() && steps.toolchain.outcome == 'success' }}
         env:
           TOOLCHAIN: ${{ steps.toolchain.outputs.home }}
-        run: guizo/ci/rust-caller.sh "$TOOLCHAIN"
+        run: guizo/ci/rust-caller.sh "$TOOLCHAIN" out
       - name: What the run showed
         if: always()
         run: |

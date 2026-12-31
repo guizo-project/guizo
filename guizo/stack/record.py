@@ -10,6 +10,8 @@ A test that is not in `passed` has to have its reason in the sources of the comm
 `ignored`, and never counts as passed. A test that only rustc ran has to be marked `panic = "unwind"`, on itself or on a
 module that it stands in. A library has no test with Guizo only where rustc finds none either.
 
+The test of guizo/ci/rust-caller.sh is in `passed` too, and in no count of a library.
+
     gh run view RUN --json conclusion,createdAt,databaseId,event,headBranch,headSha,url,workflowName > run.json
     gh run download RUN --name stack --dir FOLDER
     python3 guizo/stack/record.py FOLDER run.json
@@ -121,6 +123,13 @@ def record(folder: Path, run: dict) -> dict:
         if not unwind_only(lambda path: file_at(commit, f"guizo/stack/{folder}/{path}"), name):
             raise Unfit(f"{name} did not run with Guizo, and no mark of it says why")
 
+    # A program in Rust that calls a library made with Guizo. rustc builds that program, so it has one list.
+    called: set[str] = set()
+    if file_at(commit, "guizo/ci/rust-caller.sh") is not None:
+        called, left = results(out / "rust-caller.results")
+        if not called or left:
+            raise Unfit("the program in Rust did not run its test")
+
     said = re.search(r"^Compiler: (\S+)\. The other one: (rustc .+?\))\.", (out / "summary.md").read_text(encoding="utf-8"), re.MULTILINE)
     offered = tomllib.loads(git("show", f"{commit}:guizo/toolchain/released.toml"))["record"]
     built = json.loads(git("show", f"{commit}:{MEASUREMENTS}/{offered}"))["build_info"]
@@ -137,7 +146,7 @@ def record(folder: Path, run: dict) -> dict:
         "rustc": said[2],
         "tree": git("rev-parse", f"{commit}:guizo/stack").strip(),
         "libraries": counts,
-        "passed": sorted(tests["guizo"]),
+        "passed": sorted(tests["guizo"] | called),
         "passed_only_with_rustc": sorted(tests["rust"] - tests["guizo"]),
         "ignored": sorted(ignored["guizo"]),
     }

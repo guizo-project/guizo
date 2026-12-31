@@ -5,10 +5,13 @@
 # Builds guizo/ci/rust-caller/lib.rt with a toolchain of Guizo into an archive for C, links it to a program in
 # Rust with the rustc of the path, and runs the test of that program. Nothing is proved.
 #
-# Usage: rust-caller.sh TOOLCHAIN
+# With OUTPUT_FOLDER it writes there what passed, which guizo/stack/record.py puts in the record of the run.
+#
+# Usage: rust-caller.sh TOOLCHAIN [OUTPUT_FOLDER]
 set -euo pipefail
 
-home=$(realpath -e "${1:?usage: rust-caller.sh TOOLCHAIN}")
+home=$(realpath -e "${1:?usage: rust-caller.sh TOOLCHAIN [OUTPUT_FOLDER]}")
+out=${2:+$(realpath -e "$2")}
 here=$(cd "$(dirname "$0")/rust-caller" && pwd)
 compiler=$home/bin/rattle
 layout() { sed -n "s/^$1=//p" "$home/toolchain/steps/layout"; }
@@ -36,3 +39,5 @@ common=(--library-crates "$libraries" --crate-name called)
 rustc --edition 2024 --test -C link-arg="$work/imports.o" "$here/main.rs" -o "$work/image"
 "$compiler" link --unproved "${common[@]}" --image "$work/image" --output "$work/caller" "${objects[@]}" "$work/called.rto"
 "$work/caller"
+# The script ends above when the test fails.
+[ -z "$out" ] || echo "ok rust_caller::a_program_in_rust_calls_a_library_made_with_guizo" > "$out/rust-caller.results"
