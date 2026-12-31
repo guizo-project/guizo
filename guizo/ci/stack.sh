@@ -110,8 +110,18 @@ compile() {
 link() {
   local stem=$1 name=$2 one objects=()
   for one in ${libraries//,/ }; do objects+=("$std/$one/$one.rts"); done
-  for one in $3; do objects+=("$(place "$one").rto"); done
-  "$compiler" link --unproved ${panics[@]+"${panics[@]}"} --library-crates "$libraries" --crate-name "$name" --output "$stem" "${objects[@]}" "$stem.rto"
+  local image=()
+  for one in $3; do
+    objects+=("$(place "$one").rto")
+    # A crate that calls C has a file `link-c` in its folder. Its program is joined to an image that the C
+    # compiler of the system links, with the C library.
+    [ ! -f "$crates/${folder_of[$one]}/link-c" ] || image=(--image "$stem.image")
+  done
+  if [ ${#image[@]} -gt 0 ]; then
+    "$compiler" imports --library-crates "$libraries" --crate-name "$name" --output "$stem.imports.o" "${objects[@]}" "$stem.rto" &&
+      cc "$stem.imports.o" -o "$stem.image" || return
+  fi
+  "$compiler" link ${image[@]+"${image[@]}"} --unproved ${panics[@]+"${panics[@]}"} --library-crates "$libraries" --crate-name "$name" --output "$stem" "${objects[@]}" "$stem.rto"
 }
 
 first_error() { grep -m1 '^error' "$1" | tr '\t|' ' /' | cut -c1-240; }

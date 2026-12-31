@@ -119,7 +119,7 @@ Most of this is not our work. Of the 117 that work, 82 came with Rattle, which A
 - **How many processors there are**: works<br>**Shown by:** [`//library/std/tests/system/processors:processors_test`](../../rattle/library/std/tests/system/processors/src/main.rt)<br>**From:** [Rattle](https://github.com/anthropics/rattle)
 - **Starting another program**: partly<br>**Shown by:** [try.sh](../../guizo/toolchain/try.sh)<br>**From:** Guizo<br>`Command` works, and takes a build with `--unproved`: no proof covers a second process. `run_with_limit` starts a program by calling C, and has a verdict. AlxcBTW and Justin Leitgeb wrote `Command`, in the repository of the Rattle Foundation.
 - **Hearing when the files of a folder change**: partly<br>**Shown by:** [`watch::tests::a_new_file_is_made_and_written`](../../guizo/stack/watch/src/watcher.rs)<br>**From:** Guizo<br>A library to build with, over `inotify` of Linux. It watches folders one by one, or whole trees with `add_tree`. No recorded run has the tests of trees yet. Tested, not proved.
-- **`mmap` and `io_uring`**: not yet<br>**Shown by:** [what says so](../../rattle/docs/REFERENCE.md)
+- **`mmap` and `io_uring`**: not yet<br>**Shown by:** [what says so](../../rattle/docs/REFERENCE.md)<br>The standard library has neither. The library `mmap` of `guizo/stack` maps files and memory through the C library, and no recorded run has its tests yet. There is no library for `io_uring`: it takes `syscall`, which is variadic, and the compiler to download refuses such a declaration.
 
 ## Networking
 

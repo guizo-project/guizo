@@ -866,6 +866,7 @@ name = "`mmap` and `io_uring`"
 state = "not yet"
 file = "rattle/docs/REFERENCE.md"
 shows = "not `mmap`, `mprotect`, `sigaltstack` or `io_uring`"
+note = "The standard library has neither. The library `mmap` of `guizo/stack` maps files and memory through the C library, and no recorded run has its tests yet. There is no library for `io_uring`: it takes `syscall`, which is variadic, and the compiler to download refuses such a declaration."
 
 [[feature]]
 area = "system"

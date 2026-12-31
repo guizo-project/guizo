@@ -13,6 +13,7 @@ datetime:datetime:
 ui-primitives:ui_primitives:ui,datetime
 ui-charts:ui_charts:ui
 ui-terminal:ui_terminal:ui,ui_state
+mmap:mmap:
 http:http:
 http2:http2:
 compress:compress:
