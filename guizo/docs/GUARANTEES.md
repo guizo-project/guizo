@@ -39,7 +39,7 @@ If one of these is wrong, a proof can be accepted and the program still be wrong
 - Whether a program takes the same time for every secret. Nothing here can show it, so nothing here is for secrets.
 - Whether a person would find more: nobody has audited Guizo or its base.
 - Whether a file survives a loss of power as it survives `kill -9`. Only the second was tried.
-- Anything about ARM64, Windows and macOS as a target. The compiler to download has none but Linux on x86-64. The one that this tree builds also makes unproved programs for Windows and WebAssembly, by the pages of the core, and no run here tried it.
+- Anything about ARM64, Windows and macOS as a target. The compiler to download has none but Linux on x86-64. The one that this tree builds also makes unproved programs for Windows and WebAssembly, by the pages of the core, and for Linux on ARM64, and no recorded run here tried it.
 
 ## Rule
 

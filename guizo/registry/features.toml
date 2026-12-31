@@ -85,8 +85,8 @@ missing = "A review of the encryption, an interface on a screen"
 [[area]]
 id = "systems"
 name = "Systems"
-there = "Linux on a processor of the level x86-64-v3. The checker alone also on ARM64: on Linux, and in part on macOS"
-missing = "Windows, and programs for ARM64 and macOS"
+there = "Linux on a processor of the level x86-64-v3. Programs for Windows and for Linux on ARM64 in part, from this tree alone. The checker alone also on ARM64: on Linux, and in part on macOS"
+missing = "A recorded run on Windows and on ARM64, the compiler itself on any of them, and programs for macOS"
 
 # The language
 
@@ -1631,9 +1631,11 @@ note = "The recorded run built Rattle's checker, checked its library, refused a 
 [[feature]]
 area = "systems"
 name = "Programs for ARM64"
-state = "not yet"
-file = "guizo/docs/GUARANTEES.md"
-shows = "Anything about ARM64, Windows and macOS as a target. The compiler to download has none but Linux on x86-64."
+state = "partly"
+origin = "rattle"
+file = "rattle/compiler/cli/link_arm64/src/main.rt"
+shows = "aarch64-linux"
+note = "The program `link_arm64` of this tree turns the objects of a program into one for Linux on ARM64, and nothing about it is proved. The workflow `arm64` runs such programs there, and there is no record of it yet. The compiler to download does not have it, and there is nothing for macOS or for Windows on ARM64."
 issue = 27
 
 [[feature]]
@@ -1648,7 +1650,8 @@ note = "On Apple silicon it builds, checks its library and refuses a false state
 [[feature]]
 area = "systems"
 name = "Programs for Windows"
-state = "not yet"
-file = "guizo/docs/KNOWN_LIMITATIONS.md"
-shows = "Nothing is built or proved on Windows."
-note = "The repository checks out there. The compiler does not run there."
+state = "partly"
+origin = "rattle"
+file = "rattle/compiler/cli/link_windows/src/main.rt"
+shows = "x86_64-windows"
+note = "The program `link_windows` of this tree makes programs for Windows on Linux, and nothing about them is proved. The workflow `windows` runs them there, and there is no record of it yet. The compiler to download does not have it, and the compiler does not run on Windows."

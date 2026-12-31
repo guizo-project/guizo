@@ -110,7 +110,7 @@ A row counts as working only when a test in this repository uses it and passed i
 - [**The command `guizo`**](../guizo/docs/FEATURES.md#the-command-guizo): 7 of 10 rows<br>**Works:** `new`, `check`, `prove`, `run` and `test`<br>**Not there:** Most crates from crates.io
 - [**Tools**](../guizo/docs/FEATURES.md#tools): 8 of 10 rows<br>**Works:** Errors that point at the line, a formatter, an interpreter<br>**Not there:** Line numbers in a debugger
 - [**Libraries for programs**](../guizo/docs/FEATURES.md#libraries-for-programs): 15 of 22 rows<br>**Works:** JSON, CSV, TOML, dates, gzip, a web server, a small database, regular expressions, SHA-256<br>**Not there:** A review of the encryption, an interface on a screen
-- [**Systems**](../guizo/docs/FEATURES.md#systems): 2 of 5 rows<br>**Works:** Linux on a processor of the level x86-64-v3. The checker alone also on ARM64: on Linux, and in part on macOS<br>**Not there:** Windows, and programs for ARM64 and macOS
+- [**Systems**](../guizo/docs/FEATURES.md#systems): 2 of 5 rows<br>**Works:** Linux on a processor of the level x86-64-v3. Programs for Windows and for Linux on ARM64 in part, from this tree alone. The checker alone also on ARM64: on Linux, and in part on macOS<br>**Not there:** A recorded run on Windows and on ARM64, the compiler itself on any of them, and programs for macOS
 
 ## Why not plain Rattle?
 
