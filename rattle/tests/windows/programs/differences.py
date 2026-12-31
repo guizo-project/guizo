@@ -1,6 +1,5 @@
 # Copyright 2026 Open Rattle contributors
 # SPDX-License-Identifier: Apache-2.0
-# Modified by the Guizo project: two more programs that differ, seen on Windows Server 2025.
 
 # What ../std/compare.py needs to know to compare the programs of tests/programs and tests/library with their Linux results.
 
@@ -29,10 +28,6 @@ KNOWN = {
     "library_net__sockets": ("by design", "its last line writes to an `AF_UNIX` socket whose peer is closed: Linux says `EPIPE` at once, Winsock takes "
                              "the first write and says `ECONNRESET` to the next (`UnixStream::pair`, documented in os/windows/net/pair.rt); "
                              "every line before it is equal once `UdpSocket::send` without a peer gives `EDESTADDRREQ`"),
-    "library_net__options": ("test", "its second part joins a group of IPv4 by the loopback and waits for a datagram to it. On the hosted Windows Server 2025 "
-                             "that part ends with an error, and it is not known yet which call gives it; the parts on the time to live and on IPv6 are equal"),
-    "library_process__changed_variables": ("by design", "it sets `TMPDIR` and prints `env::temp_dir()`, which on Windows reads `TMP` and `TEMP`, as Rust's does; "
-                                           "every other line is equal"),
     "library_paths__attributes": ("missing, and the test", "`chown` and `fchown` answer EPERM, since Windows has no users to give a file to. Its first four lines also differ: a file time has steps of "
                                   "100 ns on Windows, and the test sets 999,999,999 ns; and the length of a symlink is 0 here, 5 on Linux"),
     "library_paths__copies": ("test", "its last copy is `fs::copy(\"target\", \"target\")`, which on Linux opens the file for writing, cuts it and gives 0; "

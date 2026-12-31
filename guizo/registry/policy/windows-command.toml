@@ -149,12 +149,7 @@ reason = "What run.ps1 does, on a machine without Windows."
 [[divergence]]
 path = "rattle/tests/windows/std/run.ps1"
 kind = "modified"
-reason = "It gives a test an empty variable, which PowerShell takes away, and it stops what a test leaves running before it reads the output of the test. The script stopped at each of the two, so no later test ran."
-
-[[divergence]]
-path = "rattle/tests/windows/programs/differences.py"
-kind = "modified"
-reason = "Two more programs that end differently on Windows Server 2025: one prints the folder for temporary files, and one joins a group of IPv4."
+reason = "It gives a test an empty variable. PowerShell takes such a variable away, and the script stopped there, so no later test ran."
 
 [[divergence]]
 path = "rattle/tests/windows/imports/expected.txt"

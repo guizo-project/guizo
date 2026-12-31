@@ -1,6 +1,6 @@
 # Copyright 2026 Open Rattle contributors
 # SPDX-License-Identifier: Apache-2.0
-# Modified by the Guizo project: a variable of a test may be empty, and what a test leaves running is stopped before its output is read.
+# Modified by the Guizo project: a variable of a test may be empty.
 
 # run.ps1 FOLDER [KEY,KEY...]: runs each exe of FOLDER\exe (build.sh's) with a fresh scratch folder as its one argument (as program_test
 # does with $TEST_TMPDIR), empty input, working folder FOLDER\cwd, and a limit of 60 s. Prints one line for each, `RESULT KEY EXIT
@@ -25,8 +25,6 @@ public static class Runner {
   [DllImport("kernel32.dll", SetLastError = true)] static extern bool AssignProcessToJobObject(IntPtr j, IntPtr p);
   [DllImport("kernel32.dll", SetLastError = true)] static extern bool TerminateJobObject(IntPtr j, uint c);
   [DllImport("kernel32.dll", SetLastError = true, CharSet = CharSet.Unicode)] static extern bool CreateProcessW(string app, StringBuilder cmd, IntPtr pa, IntPtr ta, bool inherit, uint flags, IntPtr env, string cwd, ref SI si, out PI pi);
-  [StructLayout(LayoutKind.Sequential)] struct COUNT { public long user, kernel, periodUser, periodKernel; public uint faults, processes, active, terminated; }
-  [DllImport("kernel32.dll", SetLastError = true)] static extern bool QueryInformationJobObject(IntPtr j, int c, ref COUNT i, int n, IntPtr r);
   [DllImport("kernel32.dll", SetLastError = true)] static extern uint ResumeThread(IntPtr t);
   [DllImport("kernel32.dll", SetLastError = true)] static extern uint WaitForSingleObject(IntPtr h, uint ms);
   [DllImport("kernel32.dll", SetLastError = true)] static extern bool GetExitCodeProcess(IntPtr h, out uint c);
@@ -39,10 +37,6 @@ public static class Runner {
   static IntPtr Open(string path, bool write) { SA sa = new SA(); sa.n = Marshal.SizeOf(sa); sa.inherit = 1;
     IntPtr h = CreateFileW(path, write ? 0x40000000u : 0x80000000u, 3, ref sa, write ? 2u : 3u, 0x80, IntPtr.Zero);
     if (h == new IntPtr(-1)) throw new Exception("open " + path + " " + Marshal.GetLastWin32Error()); return h; }
-  // Reads a file that another process may still have open.
-  public static string Read(string path) {
-    using (FileStream f = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete)) {
-      MemoryStream m = new MemoryStream(); f.CopyTo(m); return Convert.ToBase64String(m.ToArray()); } }
   // Returns the exit code, or -1 and timedOut = true.
   public static long Run(string exe, string arg, string cwd, string outp, string errp, string inp, ulong limit, uint timeoutMs, out bool timedOut) {
     timedOut = false; IntPtr hin = Open(inp, false), hout = Open(outp, true), herr = Open(errp, true);
@@ -57,9 +51,6 @@ public static class Runner {
     uint w = WaitForSingleObject(pi.hp, timeoutMs); long code = -1;
     if (w != 0) { timedOut = true; TerminateJobObject(job, 1); WaitForSingleObject(pi.hp, 5000); }
     else { uint c; GetExitCodeProcess(pi.hp, out c); code = (int)c; }
-    // A program may leave others running, and those hold its output open. They end with it, and 10 s is the limit of the wait.
-    TerminateJobObject(job, 1); COUNT left = new COUNT();
-    for (int i = 0; i < 1000 && QueryInformationJobObject(job, 1, ref left, Marshal.SizeOf(left), IntPtr.Zero) && left.active > 0; i++) System.Threading.Thread.Sleep(10);
     CloseHandle(pi.hp); CloseHandle(pi.ht); CloseHandle(job); CloseHandle(hin); CloseHandle(hout); CloseHandle(herr); return code; }
 }
 '@
@@ -95,10 +86,9 @@ try {
     $sw.Stop()
     foreach ($k in $set.Keys) { [Runner]::Unset($k) }
     if ($timedOut) { $code = "TIMEOUT"; Start-Sleep -Seconds 3 }
-    $o = [Runner]::Read($out); $r = [Runner]::Read($err)
+    $o = [Convert]::ToBase64String([IO.File]::ReadAllBytes($out)); $r = [Convert]::ToBase64String([IO.File]::ReadAllBytes($err))
     Write-Output "RESULT $name $code $($sw.ElapsedMilliseconds) $o $r"
   }
 } finally {
-  # A file that is still open somewhere is no fault of a test. The machine is thrown away after the run.
-  Remove-Item -LiteralPath $root -Recurse -Force -ErrorAction SilentlyContinue
+  Remove-Item -LiteralPath $root -Recurse -Force
 }

@@ -41,10 +41,9 @@ files = [
 ]
 
 [[tests]]
-text = "On Windows the program that runs the tests of the standard library stopped at the first test with an empty variable, because PowerShell takes such a variable away. It now sets it as Windows does. It also stopped at a test that left other programs running, because those held the output open. It now ends them first. The count of Windows functions that the library calls is the one of this library."
+text = "On Windows the program that runs the tests of the standard library stopped at the first test with an empty variable, because PowerShell takes such a variable away. It now sets it as Windows does. The count of Windows functions that the library calls is the one of this library."
 files = [
   "rattle/tests/windows/imports/expected.txt",
   "rattle/tests/windows/imports/run.cmd",
-  "rattle/tests/windows/programs/differences.py",
   "rattle/tests/windows/std/run.ps1",
 ]
