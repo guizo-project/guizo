@@ -1008,7 +1008,7 @@ reason = "Corrections derive-order and renamed-derive of guizo/registry/correcti
 [[divergence]]
 path = "rattle/compiler/resolve/src/error.rt"
 kind = "modified"
-reason = "Corrections derive-order, renamed-derive and test-names of guizo/registry/corrections.toml: a derive sees only the derives before it; a derive is refused whose name is imported for another trait; and an import is refused that gives a name which the test harness trusts. Correction c-enums of guizo/registry/corrections.toml: `repr(C)` on an enum without fields, and the ABI `system` of an `extern`, are taken."
+reason = "Corrections derive-order, renamed-derive and test-names of guizo/registry/corrections.toml: a derive sees only the derives before it; a derive is refused whose name is imported for another trait; and an import is refused that gives a name which the test harness trusts. Correction c-enums of guizo/registry/corrections.toml: `repr(C)` on an enum without fields, and the ABI `system` of an `extern`, are taken. A `#[link(name = \"..\")]` on a block of C functions names a library for the linker."
 
 [[divergence]]
 path = "rattle/compiler/typeck/src/checker/finish.rt"
@@ -1414,11 +1414,17 @@ reason = "Pull request 205 of this repository, by 4lxn, who first proposed it up
 paths = [
   "rattle/compiler/backend/codegen/quick/src/sweep/sets.rt",
   "rattle/compiler/resolve/src/attributes.rt",
-  "rattle/compiler/resolve/tests/src/errors.rt",
   "rattle/compiler/types/src/well_formed/view.rt",
 ]
 kind = "modified"
 reason = "Correction inline-words of guizo/registry/corrections.toml: a malformed or repeated `#[inline]` is refused."
+
+[[divergence]]
+paths = [
+  "rattle/compiler/resolve/tests/src/errors.rt",
+]
+kind = "modified"
+reason = "Correction inline-words of guizo/registry/corrections.toml: a malformed or repeated `#[inline]` is refused. A `#[link(name = \"..\")]` on a block of C functions names a library for the linker."
 
 [[divergence]]
 paths = [

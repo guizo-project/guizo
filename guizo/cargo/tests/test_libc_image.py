@@ -44,6 +44,7 @@ class Foreign(Fake):
         self.refusal = NEEDS_IMAGE
         self.release_says = release_says
         self.cc_status, self.cc_err = 0, ""
+        self.libraries = []
 
     def __call__(self, command, cwd):
         name = Path(command[0]).name
@@ -59,6 +60,12 @@ class Foreign(Fake):
         if command[1] == "imports":
             self.calls.append((list(command), Path(cwd)))
             Path(command[command.index("--output") + 1]).write_bytes(b"imports")
+            return 0, "", ""
+        if command[1] == "shims":
+            self.calls.append((list(command), Path(cwd)))
+            out = Path(cwd) / command[command.index("--output") + 1]
+            out.write_text("// Generated.\n" + "".join('\n#[link(name = "%s")]\nunsafe extern "C" {}\n' % it
+                                                       for it in self.libraries), encoding="utf-8")
             return 0, "", ""
         if command[1] == "link":
             self.calls.append((list(command), Path(cwd)))
@@ -123,6 +130,17 @@ class Link(ForeignBase):
         out = folder / "target/debug"
         self.assertEqual(cc, [str(self.bin / "cc"), "-o", str(out / ".hello.image"),
                               str(out / ".hello.imports.o"), "-lc"])
+
+    def test_the_libraries_that_a_link_names_come_before_libc(self):
+        folder = self.libc_program()
+        write(folder / "src/main.rt", '#[link(name = "z")]\nunsafe extern "C" { fn zlibVersion() -> *const u8; }\n'
+              'fn main() { unsafe { zlibVersion() }; }\n')
+        self.fake.libraries = ["z", "stdc++"]
+        code, _, err = self.build(folder)
+        self.assertEqual(code, 0, err)
+        self.assertEqual(self.fake.tools()[-4:], ["shims", "imports", "cc", "link"])
+        (cc,) = [c for c, _ in self.fake.calls if Path(c[0]).name == "cc"]
+        self.assertEqual(cc[-3:], ["-lz", "-lstdc++", "-lc"])
 
     def test_link_takes_the_image_the_crates_objects_and_the_librarys(self):
         folder = self.libc_program()
@@ -397,6 +415,22 @@ class RealCompiler(unittest.TestCase):
                     self.assertEqual((done.returncode, done.stdout), (0, expected), done.stderr)
                     self.assertIn("Linking `%s` with libc" % folder.name, done.stderr)
                     self.assertEqual(done.stderr.count("nothing was proved"), 1)
+
+    def test_a_library_of_c_that_a_link_names_is_linked(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            (tmp / "twice.c").write_text("int twice(int it) { return 2 * it; }\n", encoding="utf-8")
+            subprocess.run(["cc", "-c", "twice.c", "-o", "twice.o"], cwd=tmp, check=True)
+            subprocess.run(["ar", "rcs", "libguizotwice.a", "twice.o"], cwd=tmp, check=True)
+            folder = self.make(tmp, "linked", '#[link(name = "guizotwice")]\nunsafe extern "C" '
+                               '{ safe fn twice(it: i32) -> i32; }\nfn main() { println!("{}", twice(21)); }\n')
+            done = self.cargo(folder, "run")
+            self.assertNotEqual(done.returncode, 0)  # the linker has not been told where it is
+            self.assertIn("with libc and `guizotwice`", done.stderr)
+            with mock.patch.dict(os.environ, LIBRARY_PATH=str(tmp)):
+                for level in ((), ("--release",)):
+                    done = self.cargo(folder, "run", *level)
+                    self.assertEqual((done.returncode, done.stdout), (0, "42\n"), done.stderr)
 
 
 if __name__ == "__main__":

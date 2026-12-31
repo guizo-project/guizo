@@ -5945,6 +5945,10 @@ def cmd_uninstall(args):
 # proofs of the standard library. `build` says so after each build. Where the output goes: `target/`
 # beside `Rattle.json`, which `clean` removes. Nothing here uses a shell.
 
+# A crate whose text has the first may name a C library, and its shims have the second for each.
+_LINK_ATTRIBUTE = re.compile(rb"\blink\s*\(")
+_C_LIBRARY = re.compile(r'^#\[link\(name = "([\w.+-]+)"\)\]$', re.MULTILINE)
+
 IS_WINDOWS = os.name == "nt"
 RELEASES = "https://guizo-lang.org"
 NOT_PROVED = ("note: nothing was proved, so the program comes with no guarantee. `guizo prove` is what checks "
@@ -6886,8 +6890,8 @@ class Build:
     def build_with_image(self, crate, order, part, function):
         """Link a program that calls foreign code, as the Bazel rules do: every crate's object (at -O3
         for --release), `imports` names the foreign functions, a C compiler links those with libc into
-        an image, and `link --image` puts the program's code into it. Only libc is linked: no other C
-        library, and no C source file of the project. True when `part` is written."""
+        an image, and `link --image` puts the program's code into it. Libc is linked, and each library
+        that a `#[link(name = "..")]` names: no C source file of the project. True when `part` is written."""
         asked = "the program calls foreign code through `%s`" % function
         if self.compiler.windows:
             print("error: %s, so it needs an image, and `cargo guizo` makes none for Windows yet"
@@ -6903,8 +6907,23 @@ class Build:
         say("Linking", "`%s` with libc through %s (%s)" % (crate.shown, cc.name, asked), self.quiet)
         if not self.steps(order, "object"):
             return False
-        return self.link_with_libc(crate, crate.name, [str(self.out / (n + ".rto")) for n in reversed(order)],
-                                   part, cc)
+        return self.link_with_libc(crate, crate.name, order,
+                                   [str(self.out / (n + ".rto")) for n in reversed(order)], part, cc)
+
+    def c_libraries(self, order):
+        """The C libraries that the `#[link(name = "..")]`s of the crates `order` name, those of the crates
+        above first, or None for a failure. The compiler writes them into a crate's shims."""
+        found = []
+        for name in reversed(order):
+            crate = self.project.crates[name]
+            files = source_files(crate.sources, crate.package.folder).values()
+            if not any(_LINK_ATTRIBUTE.search(file.read_bytes()) for file in files):
+                continue
+            shims = self.shims(name)
+            if shims is None:
+                return None
+            found += [library for library in _C_LIBRARY.findall(shims) if library not in found]
+        return found
 
     def with_the_library(self, objects):
         """`objects` and those of the standard library, or None with a message if the package lacks one."""
@@ -6914,10 +6933,15 @@ class Build:
             print("error: %s is missing from the compiler package" % missing[0], file=sys.stderr)
         return None if missing else objects
 
-    def link_with_libc(self, crate, name, objects, part, cc):
-        """Link the objects of the program `name`, which calls libc, into the file `part`."""
+    def link_with_libc(self, crate, name, order, objects, part, cc):
+        """Link the objects of the program `name`, which calls libc or a library that one of the crates
+        `order` names, into the file `part`."""
         libs, objects = self.libraries(), self.with_the_library(objects)
         if objects is None:
+            return False
+        named = self.c_libraries(order)
+        if named is None:
+            self.fail(crate)
             return False
         exe = str(self.compiler.exe)
         common = ["--library-crates", ",".join(libs), "--crate-name", name] + self.threads()
@@ -6926,13 +6950,16 @@ class Build:
         try:
             ok = self.compile([exe, "imports"] + common + ["--output", str(imports)] + objects)
             if ok:
-                status, out, err = self.run([str(cc), "-o", str(image), str(imports), "-lc"], self.out)
+                status, out, err = self.run([str(cc), "-o", str(image), str(imports)]
+                                            + ["-l" + library for library in named] + ["-lc"], self.out)
                 self.show_output(out, err)
                 ok = status == 0
                 if not ok:
-                    print("error: %s could not link the foreign code of `%s` with libc\nhelp: only libc "
-                          "is linked here; for a library in Rust, or in C behind one, name a folder with a "
-                          "Cargo.toml in `rust` of the crate" % (cc.name, name), file=sys.stderr)
+                    print("error: %s could not link the foreign code of `%s` with libc%s\nhelp: only libc "
+                          "is linked here, and each library that a `#[link(name = \"..\")]` on an "
+                          "`extern \"C\"` block names; for a library in Rust, or in C behind one, name a "
+                          "folder with a Cargo.toml in `rust` of the crate"
+                          % (cc.name, name, "".join(" and `%s`" % library for library in named)), file=sys.stderr)
             ok = ok and self.compile([exe, "link", "--unproved"] + common
                                      + ["--image", str(image), "--output", self.path(part)] + objects)
         finally:
@@ -6998,12 +7025,15 @@ class Build:
         # The hash is in the name, since Cargo would not see that the object changed.
         data = imports.read_bytes()
         imports.unlink()
-        named = "imports-%s.o" % hashlib.sha256(data).hexdigest()[:16]
+        object_name = "imports-%s.o" % hashlib.sha256(data).hexdigest()[:16]
         for old in folder.glob("imports-*.o"):
-            if old.name != named:
+            if old.name != object_name:
                 old.unlink()
-        self.write_new(folder / named, data)
-        users, libraries = self.with_rust(order), {}
+        self.write_new(folder / object_name, data)
+        users, libraries, named = self.with_rust(order), {}, self.c_libraries(order)
+        if named is None:
+            self.fail(crate)
+            return False
         root = ["#![no_main]", "#![allow(warnings)]"]
         for user in users:
             library = self.project.crates[user].rust
@@ -7019,7 +7049,8 @@ class Build:
             self.write_new(folder / (user + ".shims.rs"), shims)
             root.append('#[path = "%s.shims.rs"] mod %s_shims;' % (user, user))
         root += ["extern crate %s as _;" % library.replace("-", "_") for library in sorted(libraries)]
-        root.append('#[link(name = "%s", kind = "static", modifiers = "+verbatim")] unsafe extern "C" {}' % named)
+        root += ['#[link(name = "%s")] unsafe extern "C" {}' % library for library in named]
+        root.append('#[link(name = "%s", kind = "static", modifiers = "+verbatim")] unsafe extern "C" {}' % object_name)
         self.write_new(folder / "main.rs", "\n".join(root) + "\n")
         self.write_new(folder / "build.rs", 'fn main() {\n    println!("cargo::rerun-if-changed=build.rs");\n    '
                        'println!("cargo::rustc-link-search=native={}", std::env::var("CARGO_MANIFEST_DIR")'
@@ -7207,7 +7238,7 @@ class Build:
         status, out, err = self.run(self.tests_command(crate, stems, stem, program, self.path) + self.threads())
         cc = find_c_compiler() if status != 0 and any(m.search(err) for m in _NEEDS_IMAGE) else None
         if cc is not None:
-            status = 0 if self.link_with_libc(runner, stem, objects, program, cc) else 1
+            status = 0 if self.link_with_libc(runner, stem, order, objects, program, cc) else 1
         else:
             self.show_output(out, err)
         if status != 0:

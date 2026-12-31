@@ -1,5 +1,6 @@
 // Copyright 2026 Anthropic PBC
 // SPDX-License-Identifier: Apache-2.0
+// Modified by the Guizo project: a `#[link(name = "..")]` on a block of C functions names a library for the linker.
 
 //! Writes the source that stands between a crate and its `extern "Rust"` imports.
 //!
@@ -22,9 +23,15 @@ pub fn are_shims(file: &[u8]) -> bool {
     file.starts_with(PREAMBLE.as_bytes())
 }
 
-/// The shims of the crate's own items.
-pub fn write_shims(items: &Items) -> String {
+/// The shims of the crate's own items, after a `link` for each of these C libraries.
+pub fn write_shims(items: &Items, libraries: &[Name]) -> String {
     let mut text = String::from(PREAMBLE);
+    for library in libraries {
+        text.push_str(&format!(
+            "\n#[link(name = \"{}\")]\nunsafe extern \"C\" {{}}\n",
+            library.as_str()
+        ));
+    }
     for item in items.added() {
         if let Some(shim) = Shim::new(items, item) {
             text.push_str(&format!(

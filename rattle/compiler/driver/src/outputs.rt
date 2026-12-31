@@ -1,5 +1,6 @@
 // Copyright 2026 Anthropic PBC
 // SPDX-License-Identifier: Apache-2.0
+// Modified by the Guizo project: a `#[link(name = "..")]` on a block of C functions names a library for the linker.
 
 //! What a session can be asked for.
 //!
@@ -106,10 +107,10 @@ impl Session {
         }
     }
 
-    /// The source that the crate's `extern "Rust"` blocks call.
+    /// The source that the crate's `extern "Rust"` blocks call. It names the C libraries that the crate links.
     pub fn shims(&mut self, pool: &Pool) -> Result<String, Errors> {
         self.resolve(pool)?;
-        Ok(foreign::write_shims(self.items()))
+        Ok(foreign::write_shims(self.items(), self.passes.scope.definitions.libraries()))
     }
 
     /// What dependents' code relies on.

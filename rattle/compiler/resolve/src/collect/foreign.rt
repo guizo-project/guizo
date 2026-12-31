@@ -51,6 +51,8 @@ struct Block<'s> {
     /// The one that `#[link(name = "..")]` says all its functions are in. Only a block of Windows
     /// functions has one.
     library: Option<&'static str>,
+    /// The one that a block of C functions names, for the linker that makes the image.
+    c_library: Option<&'s str>,
 }
 
 impl<'a, 's> Collector<'a, 's> {
@@ -62,6 +64,9 @@ impl<'a, 's> Collector<'a, 's> {
         members: &[syntax::ItemIn<'s>],
     ) -> Outcome<()> {
         let block = Block::new(item, abi, self.is_windows)?;
+        if let Some(library) = block.c_library {
+            self.found.libraries.push(Name::new(library));
+        }
         for index in 0..members.len() {
             if let Err((span, error)) = self.collect_foreign(module, block, members[index]) {
                 let file = self.file;
@@ -191,9 +196,10 @@ impl<'s> Block<'s> {
             None => Some("link"),
         };
         check_only(attributes, allowed, Kind::Other)?;
-        let library = match find(attributes, "link") {
-            Some(link) => Some(windows_library(link, is_win64)?),
-            None => None,
+        let (library, c_library) = match find(attributes, "link") {
+            Some(link) if is_win64 || is_windows => (Some(windows_library(link, is_win64)?), None),
+            Some(link) => (None, Some(c_library(link)?)),
+            None => (None, None),
         };
         Ok(Block {
             rust_path,
@@ -201,6 +207,7 @@ impl<'s> Block<'s> {
             is_unsafe,
             is_win64,
             library,
+            c_library,
         })
     }
 
@@ -382,6 +389,18 @@ fn windows_library(link: Attribute<'_>, is_win64: bool) -> Outcome<&'static str>
         _ => ForeignError::UnknownLibrary,
     };
     Err((link.name().span(), Error::Foreign(error)))
+}
+
+/// The name that a C block's `link` gives. It becomes a word of the linker's command line, after `-l`.
+fn c_library<'s>(link: Attribute<'s>) -> Outcome<&'s str> {
+    let name = linked_library(link)?;
+    let is_plain = |it: &u8| {
+        it.is_ascii_alphanumeric() || matches!(*it, b'_' | b'-' | b'+' | b'.')
+    };
+    if name.is_empty() || !name.as_bytes().iter().all(is_plain) {
+        return Err((link.name().span(), Error::MalformedAttribute));
+    }
+    Ok(name)
 }
 
 /// Allows one attribute of the given name, and on a function the marks that a written one may have.

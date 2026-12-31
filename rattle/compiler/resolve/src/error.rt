@@ -555,7 +555,7 @@ impl ForeignError {
             ForeignError::Variadic =>
                 "`...` can end only the parameters of an import in an `unsafe extern \"C\"` or `\"win64\"` block, after another parameter, and the import can't be `safe`",
             ForeignError::LibraryOfImage =>
-                "a `link` names a library of Windows, so it goes on a block of `extern \"win64\"`, or of `\"system\"` for Windows; any other import is found in the `--image`",
+                "for Windows, a `link` names a library of the system, so it goes on a block of `extern \"win64\"` or `\"system\"`; any other import is found in the `--image`",
             ForeignError::UnknownLibrary =>
                 "a program can't import from this library of Windows; a `link` names one as `name = \"kernel32\"`, and a block for the DLL of `--image` has no `link`",
             ForeignError::OtherLibrary(library) => {

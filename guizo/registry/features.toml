@@ -1067,21 +1067,21 @@ note = "What the C promises is taken as an axiom, and the verdict names it."
 
 [[feature]]
 area = "foreign"
-name = '`repr(C)` on an enum without fields, and `extern "system"`'
+name = '`repr(C)` on an enum, and `extern "system"`'
 state = "partly"
-origin = "guizo"
-file = "guizo/registry/corrections.toml"
-shows = 'id = "c-enums"'
-note = "They came in with v0.1.0-alpha.7, by zimkk. An enum with fields has no `repr(C)`."
+origin = "rattle"
+file = "rattle/tests/ffi/tagged_enums/src/main.rt"
+shows = "enum Shape {"
+note = "An enum without fields, and `system`, came in with v0.1.0-alpha.7, by zimkk. The compiler that this tree builds also takes an enum with fields, as a tag and then a union, which came from Open Rattle. The test that gives one to C has not run in public yet."
 
 [[feature]]
 area = "foreign"
 name = '`#[link]` and statics in `extern` blocks'
 state = "partly"
-origin = "rattle"
-file = "rattle/tests/ffi/statics/src/main.rt"
-shows = "Reads and writes the statics of C code."
-note = 'The compiler to download does not have it yet. The one that this tree builds has the statics of `extern "C"` blocks, and refuses `#[link]`.'
+origin = "cargo_guizo"
+file = "guizo/cargo/tests/test_libc_image.py"
+shows = "def test_a_library_of_c_that_a_link_names_is_linked"
+note = 'The compiler to download does not have them yet. The one that this tree builds has the statics of `extern "C"` blocks. It takes `#[link(name = "z")]` on such a block, and `cargo-guizo` then gives the linker `-lz`. A `kind` other than "dylib", and a build with Bazel, are left out.'
 
 # Proofs
 

@@ -1,7 +1,8 @@
 // Copyright 2026 Open Rattle contributors
 // SPDX-License-Identifier: Apache-2.0
+// Modified by the Guizo project: a `#[link(name = "..")]` on a block of C functions names a library for the linker.
 
-// What `#[link(..)]` may say, and where. The first three blocks are right.
+// What `#[link(..)]` may say, and where. The first five blocks are right.
 
 #[link(name = "kernel32")]
 unsafe extern "win64" {
@@ -16,6 +17,15 @@ unsafe extern "win64" {
 
 #[link(kind = "dylib", name = "ws2_32")]
 unsafe extern "win64" {}
+
+// The linker that makes the image looks for these. For Linux, `"system"` is `"C"`.
+#[link(name = "z")]
+unsafe extern "C" {
+    safe fn zlibVersion() -> *const u8;
+}
+
+#[link(name = "stdc++", kind = "dylib")]
+unsafe extern "system" {}
 
 // Another library has the first function, and the list has no second one.
 #[link(name = "kernel32")]
@@ -47,12 +57,15 @@ unsafe extern "win64" {}
 #[link(kernel32)]
 unsafe extern "win64" {}
 
-// These functions are in the image. For Linux, `"system"` is `"C"`.
-#[link(name = "c")]
+// It would be another word for the linker.
+#[link(name = "z -T script")]
 unsafe extern "C" {}
 
-#[link(name = "kernel32")]
-unsafe extern "system" {}
+#[link(name = "")]
+unsafe extern "C" {}
+
+#[link(name = "z", kind = "static")]
+unsafe extern "C" {}
 
 #[link(name = "kernel32")]
 unsafe extern "Rattle" {}

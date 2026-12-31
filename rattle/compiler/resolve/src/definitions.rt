@@ -72,6 +72,8 @@ pub struct Definitions {
     pub(crate) with_lines: HashSet<ItemId>,
     /// The methods that only call the same one on what a pointer holds. No interface keeps this.
     pub(crate) passing_on: HashSet<ItemId>,
+    /// The libraries that the `link`s of the crate's blocks of C functions name. No interface keeps this.
+    pub(crate) libraries: Vec<Name>,
     /// Where each item is. It is empty unless one macro hides another, and then any edit resolves the crate.
     pub(crate) places: HashMap<ItemId, Position>,
     pub(crate) outer_variables: Vec<OuterVariable>,
@@ -119,6 +121,11 @@ impl Definitions {
 
     pub fn targets(&self) -> &[BuildTarget] {
         &self.targets
+    }
+
+    /// Each library that a `link` on a block of C functions names, once.
+    pub fn libraries(&self) -> &[Name] {
+        &self.libraries
     }
 
     /// Whether the build is for `x86_64-windows`, and not for `x86_64-linux`.
@@ -207,6 +214,7 @@ impl Definitions {
             uncertain_macros: UncertainMacros::of(&[]),
             with_lines: HashSet::new(),
             passing_on: HashSet::new(),
+            libraries: Vec::new(),
             places: HashMap::new(),
             outer_variables: Vec::new(),
             depends_on_reach: false,

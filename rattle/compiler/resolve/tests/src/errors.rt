@@ -727,9 +727,10 @@ fn a_linked_library_has_each_function_of_its_block() {
             Error::Foreign(ForeignError::UnlistedImport),
         );
     }
-    // These tests build for Linux, where `"system"` is C's convention.
+    // These tests build for Linux, where `"system"` is C's convention. The linker of the image looks for the library.
     for abi in ["C", "system"] {
-        assert_refused(&block(kernel, abi, ""), Error::Foreign(ForeignError::LibraryOfImage));
+        assert_accepted(&block("name = \"z\"", abi, "fn zlibVersion() -> usize;"));
+        assert_refused(&block("name = \"z -T script\"", abi, ""), Error::MalformedAttribute);
     }
     assert_refused(
         &block("name = \"kernel32\", kind = \"static\"", "win64", ""),
