@@ -1,0 +1,574 @@
+{
+ "schema": 1,
+ "what": "the whole compiler of v0.1.0-alpha.8, with every correction so far",
+ "label": "MEASURED",
+ "run": {
+  "databaseId": 53003274289,
+  "url": "https://github.com/guizo-project/guizo/actions/runs/53003274289",
+  "headSha": "293747d87a4169bd4db625b71879b5a5bfc4f02a",
+  "headBranch": "main",
+  "event": "workflow_dispatch",
+  "createdAt": "2026-12-31T16:52:52Z",
+  "conclusion": "success",
+  "workflowName": "compiler-correction"
+ },
+ "command": "guizo/ci/compiler-correction.sh HALF PATH_TO_COMPILER OUTPUT_FOLDER",
+ "bazel": "bazel 9.3.1",
+ "given_compiler": {
+  "what": "the compiler of v0.1.0-alpha.7, which built stage 1. This run has the half `with` alone: it builds the compiler of the next version and shows that every correction is in it. What the tests of each correction say without it is in the records of the runs that brought them",
+  "taken_from": "https://github.com/guizo-project/guizo/releases/tag/v0.1.0-alpha.7",
+  "sha256": "7ce040fa32a4bdc4185e2416753160bcdf31ceec58bbc3b2a058422965a65b5d"
+ },
+ "compiler": {
+  "what": "the one that the half `with` built, from the sources of the commit",
+  "artifact": "compiler-correction-with",
+  "bytes": 114024128,
+  "sha256": "070d18d376bb3c682f4ea7476a8d396eee45f657220db1afa1d2cc2387893821"
+ },
+ "corrections": 52,
+ "targets": 83,
+ "halves": [
+  {
+   "half": "with",
+   "sources": "those of the commit, which has every correction",
+   "job": {
+    "url": "https://github.com/guizo-project/guizo/actions/runs/53003274289/job/164114740844",
+    "started": "2026-12-31T16:53:18Z",
+    "ended": "2026-12-31T18:08:30Z",
+    "conclusion": "success"
+   },
+   "machine": {
+    "kind": "hosted runner, a virtual machine on shared hardware",
+    "kernel": "Linux 7.0.0-1020-azure",
+    "system": "Ubuntu 24.04.5 LTS",
+    "processor": "AMD EPYC 9V45 96-Core Processor",
+    "logical_processors": 4,
+    "avx2": true,
+    "memory": "15.6 GiB",
+    "swap": "3.0 GiB before the preparation",
+    "free_disk": "84G before the preparation",
+    "preparation": "guizo/ci/prepare-runner.sh 24",
+    "ceiling": "13G of memory for the build and the tests"
+   },
+   "git_objects": {
+    "rattle": "d6777fd1d0883f99acb4e43ed0388ee17c058845",
+    "antt": "e50356ff524bdfde6aebf37ddd57eed6e9c40903",
+    "x86-model": "43b91d8f00eac6ff11d755842d565ce5a3124eb8"
+   },
+   "compiler": {
+    "bytes": 114024128,
+    "sha256": "070d18d376bb3c682f4ea7476a8d396eee45f657220db1afa1d2cc2387893821",
+    "is_the_given_one": false
+   },
+   "stages": [
+    {
+     "stage": "stage0",
+     "seconds": 323,
+     "least_memory_available_kb": 9632680
+    },
+    {
+     "stage": "stage1",
+     "seconds": 10,
+     "least_memory_available_kb": 15017512
+    },
+    {
+     "stage": "stage2",
+     "seconds": 1170,
+     "least_memory_available_kb": 8722760
+    },
+    {
+     "stage": "stage3",
+     "seconds": 479,
+     "least_memory_available_kb": 14946072
+    },
+    {
+     "stage": "stage4",
+     "seconds": 246,
+     "least_memory_available_kb": 14362504
+    },
+    {
+     "stage": "stage5",
+     "seconds": 166,
+     "least_memory_available_kb": 14357572
+    }
+   ],
+   "stages_4_and_5": "equal",
+   "steps": [
+    {
+     "step": "build",
+     "seconds": 2394,
+     "exit_status": 0
+    },
+    {
+     "step": "plan",
+     "seconds": 15,
+     "exit_status": 0,
+     "least_memory_available_kb": 14495952,
+     "most_swap_in_use_kb": 0
+    },
+    {
+     "step": "test",
+     "seconds": 1992,
+     "exit_status": 0,
+     "least_memory_available_kb": 4283668,
+     "most_swap_in_use_kb": 2743076
+    }
+   ],
+   "corrections": [
+    {
+     "id": "contract-patterns",
+     "commit": "35f9eb871e0f859b6139f9d34ee3e2b79f0d24ff",
+     "tests": {
+      "//compiler/antt-facade:check_test": "PASSED"
+     },
+     "problems": []
+    },
+    {
+     "id": "long-tuple-default",
+     "commit": "1b43b7cb3aca381012aa93c09738b198e67d1691",
+     "tests": {
+      "//tests/errors:tuple_default_test": "PASSED"
+     },
+     "problems": []
+    },
+    {
+     "id": "deref-move",
+     "commit": "558317bb369d12cdb0402dce72c12d1d301051e9",
+     "tests": {
+      "//tests/errors:dialect/deref_move_dyn_test": "PASSED"
+     },
+     "problems": []
+    },
+    {
+     "id": "builtin-tail",
+     "commit": "593b413fb5ae3fd44276d984d05d965db23005ec",
+     "tests": {
+      "//tests/errors:dialect/builtin_tail_test": "PASSED"
+     },
+     "problems": []
+    },
+    {
+     "id": "array-pattern-drops",
+     "commit": "65431831377aba084c878e6e12e6126f40a2ddf3",
+     "tests": {
+      "//tests/dialect/patterns/element_order:element_order_test": "PASSED",
+      "//tests/dialect/patterns/left_elements:left_elements_test": "PASSED"
+     },
+     "problems": []
+    },
+    {
+     "id": "generic-future-constants",
+     "commit": "b2395b82f6a6aad9886c43bbd4820765e96fdb1c",
+     "tests": {
+      "//tests/errors:constants/generic_futures_test": "PASSED"
+     },
+     "problems": []
+    },
+    {
+     "id": "derive-order",
+     "commit": "df47feff8213a5b35bc6c4ac5fdeb85fdb932576",
+     "tests": {
+      "//tests/dialect/derive_order:derive_order_test": "PASSED",
+      "//tests/errors:derives/later_ord_test": "PASSED",
+      "//tests/errors:derives/later_ord_path_test": "PASSED",
+      "//tests/errors:derives/later_ord_renamed_test": "PASSED"
+     },
+     "problems": []
+    },
+    {
+     "id": "macro-names",
+     "commit": "49d4ad409d542bfb68300fec12b6f568512c5f9e",
+     "tests": {
+      "//tests/dialect/macro_binding_names:macro_binding_names_test": "PASSED",
+      "//tests/dialect/macro_names:macro_names_test": "PASSED"
+     },
+     "problems": []
+    },
+    {
+     "id": "borrowed-constants",
+     "commit": "ebcca9e173d794304370db9c6f3450e6c99ed53e",
+     "tests": {
+      "//tests/dialect/lasting_constants:lasting_constants_test": "PASSED",
+      "//tests/dialect/spare_constants:spare_constants_test": "PASSED"
+     },
+     "problems": []
+    },
+    {
+     "id": "renamed-derive",
+     "commit": "a88d425dac2f1265e50d4a6310a6326106cc1038",
+     "tests": {
+      "//tests/errors:derives/renamed_derive_test": "PASSED"
+     },
+     "problems": []
+    },
+    {
+     "id": "named-impl-lifetimes",
+     "commit": "954e843e1ebae74d4ddec61bf5572d6005219337",
+     "tests": {
+      "//tests/errors:modules/named_lifetimes_test": "PASSED"
+     },
+     "problems": []
+    },
+    {
+     "id": "names-in-constants",
+     "commit": "f9c9c7349de8e80fda1ef4358ca35f1997cfc7c9",
+     "tests": {
+      "//tests/dialect/sizes/named_in_constants:named_in_constants_test": "PASSED"
+     },
+     "problems": []
+    },
+    {
+     "id": "hidden-alternatives",
+     "commit": "e6c55cdf48243d75e230d2a1e0c6dfa34366cb35",
+     "tests": {
+      "//tests/dialect/patterns/captured_choices:captured_choices_test": "PASSED"
+     },
+     "problems": []
+    },
+    {
+     "id": "pointer-casts",
+     "commit": "00107fb677a7474e2b3e8b4c5d1d1b820cf8c427",
+     "tests": {
+      "//tests/dialect/pointer_cast_targets:pointer_cast_targets_test": "PASSED"
+     },
+     "problems": []
+    },
+    {
+     "id": "empty-texts",
+     "commit": "f531a4eb344a8f903f907b46195f45906e815369",
+     "tests": {
+      "//tests/dialect/empty_display_text:empty_display_text_test": "PASSED"
+     },
+     "problems": []
+    },
+    {
+     "id": "own-nth",
+     "commit": "ff2eb7ba2f58401e48b1b6b463d3d99353445a7b",
+     "tests": {
+      "//tests/errors:dyn_own_nth_test": "PASSED",
+      "//tests/errors:dyn_own_nth_back_test": "PASSED",
+      "//tests/errors:dyn_wrapped_nth_test": "PASSED",
+      "//tests/errors:dyn_nth_double_and_sub_test": "PASSED",
+      "//tests/dialect/dyn_default_nth:dyn_default_nth_test": "PASSED",
+      "//tests/dialect/dyn_nth_not_refused:dyn_nth_not_refused_test": "PASSED",
+      "//tests/errors:modules/named_lifetimes_result_test": "PASSED"
+     },
+     "problems": []
+    },
+    {
+     "id": "reference-paths",
+     "commit": "30690888561c434d848ad9efb5df2cc71cfc553b",
+     "tests": {
+      "//tests/dialect/reference_trait_paths:reference_trait_paths_test": "PASSED"
+     },
+     "problems": []
+    },
+    {
+     "id": "constant-patterns",
+     "commit": "12c2dd5f20998ab50574845e46eecfe960e1db82",
+     "tests": {
+      "//tests/errors:constant_pattern_field_test": "PASSED"
+     },
+     "problems": []
+    },
+    {
+     "id": "transmuted-signatures",
+     "commit": "6787ef2e30d67a3445435dab6317ada042644ac3",
+     "tests": {
+      "//tests/errors:dialect/transmute_signature_test": "PASSED"
+     },
+     "problems": []
+    },
+    {
+     "id": "test-names",
+     "commit": "734b93ab9298cd37fcf6cdf9a3b687cf84ae904f",
+     "tests": {
+      "//tests/errors:dialect/reserved_test_name_test": "PASSED"
+     },
+     "problems": []
+    },
+    {
+     "id": "closure-results",
+     "commit": "4a40869f0e8a9c1811e2b1ce529045ba0fb0452c",
+     "tests": {
+      "//tests/language/inference/coercion_sites:coercion_sites_test": "PASSED"
+     },
+     "problems": []
+    },
+    {
+     "id": "derived-projections",
+     "commit": "1bec439d24c763dbfb6729756fa0af5ff4f12cd5",
+     "tests": {
+      "//tests/language/derives/fixed_item:fixed_item_test": "PASSED"
+     },
+     "problems": []
+    },
+    {
+     "id": "lossy-casts",
+     "commit": "54816f91e69eed9fb55d3b63b6ea363801293e9b",
+     "tests": {
+      "//tests/language/casts:casts_test": "PASSED",
+      "//tests/unproved:casts_test": "PASSED"
+     },
+     "problems": []
+    },
+    {
+     "id": "float-suffix",
+     "commit": "943a9e222a4a8ff5ee19f781f10974528ed4070b",
+     "tests": {
+      "//tests/dialect/scopes:scopes_test": "PASSED",
+      "//compiler/syntax/tests:syntax_tests_run": "PASSED"
+     },
+     "problems": []
+    },
+    {
+     "id": "constant-values",
+     "commit": "c581c5391115ca50ec297b72a5b38ce22d1d9e1b",
+     "tests": {
+      "//tests/errors:dialect/compared_constants_test": "PASSED",
+      "//tests/errors:patterns_test": "PASSED",
+      "//tests/errors:traits/fn_ptr_test": "PASSED",
+      "//tests/dialect/matched_constants:matched_constants_test": "PASSED",
+      "//tests/dialect/unwritten_constants:unwritten_constants_test": "PASSED"
+     },
+     "problems": []
+    },
+    {
+     "id": "super-in-paths",
+     "commit": "81842b0bee92c2292203c62fbb629a7981fa5925",
+     "tests": {
+      "//tests/errors:modules/super_in_path_test": "PASSED"
+     },
+     "problems": []
+    },
+    {
+     "id": "edited-sources",
+     "commit": "d16f4c1864186d46e575d6aaa599a9e971208899",
+     "tests": {
+      "//tests/prover:edited_test": "PASSED"
+     },
+     "problems": []
+    },
+    {
+     "id": "untyped-theorems",
+     "commit": "d7cb3b60a177ac0b931f3ff474de9795764d8dc9",
+     "tests": {
+      "//tests/prover:then_typing_test": "PASSED"
+     },
+     "problems": []
+    },
+    {
+     "id": "axiom-lists",
+     "commit": "6b040101b22f4a6202fb06eee2f7065f1eb5fae2",
+     "tests": {
+      "//tests/prover/axioms/classical:listed_test": "PASSED"
+     },
+     "problems": []
+    },
+    {
+     "id": "function-any",
+     "commit": "1690015e07f292826dfbb82a7fd9d701f95506b6",
+     "tests": {
+      "//tests/dialect/function_ids:function_ids_test": "PASSED",
+      "//tests/errors:traits/any_test": "PASSED"
+     },
+     "problems": []
+    },
+    {
+     "id": "inline-words",
+     "commit": "186bdcf089910c21411a558b52c96299723fdca6",
+     "tests": {
+      "//compiler/resolve/tests:resolve_tests_run": "PASSED"
+     },
+     "problems": []
+    },
+    {
+     "id": "process-command",
+     "commit": "da07fc37279c41d2cc309cb20e12afede36ac1f4",
+     "tests": {
+      "//library/std/tests/system/commands:commands_test": "PASSED",
+      "//library/std/tests/system/process:process_test": "PASSED",
+      "//tests/unproved/outside_calls:outside_calls_test": "PASSED",
+      "//tests/ffi/failed_start:failed_start_test": "PASSED"
+     },
+     "problems": []
+    },
+    {
+     "id": "older-editions",
+     "commit": "2d78dbe4df526e8a3afd263f8e431fecbdb0101c",
+     "tests": {
+      "//tests/dialect/edition_2018:edition_2018_test": "PASSED",
+      "//tests/dialect/edition_2021:edition_2021_test": "PASSED"
+     },
+     "problems": []
+    },
+    {
+     "id": "logarithm-messages",
+     "commit": "079a6dd57d4cd7b73c45e5ad6e48847dd5f28dfe",
+     "tests": {
+      "//tests/dialect/messages:messages_test": "PASSED"
+     },
+     "problems": []
+    },
+    {
+     "id": "passed-over-impls",
+     "commit": "4109197976affb478d4224a169b65f094b3d1d7a",
+     "tests": {
+      "//compiler/typeck/tests:cases_test": "PASSED"
+     },
+     "problems": []
+    },
+    {
+     "id": "261",
+     "commit": "8818876a94fc3c425031c0eeb5ae9c3ca3d35b42",
+     "tests": {
+      "//compiler/syntax/tests:syntax_tests_run": "PASSED"
+     },
+     "problems": []
+    },
+    {
+     "id": "c-enums",
+     "commit": "c3cf49fd099794885a8548730c7a065b6f450ea6",
+     "tests": {
+      "//tests/ffi/enums:enums_test": "PASSED",
+      "//tests/errors:foreign/enums_test": "PASSED",
+      "//tests/errors:foreign/wide_enum_test": "PASSED",
+      "//tests/errors:foreign/blocks_test": "PASSED",
+      "//tests/errors:foreign/definitions_test": "PASSED",
+      "//tests/errors:dialect/alignments_test": "PASSED"
+     },
+     "problems": []
+    },
+    {
+     "id": "1626",
+     "commit": "87950e26ef1df70e58dd414fc2330f3b0ca6d1ba",
+     "tests": {
+      "//library/std/tests/system/dns:messages_test": "PASSED"
+     },
+     "problems": []
+    },
+    {
+     "id": "312",
+     "commit": "6bce05d225657631b2f1f69d24e20de6182bd099",
+     "tests": {
+      "//tests/language/macros/statement_fragments:statement_fragments_test": "PASSED"
+     },
+     "problems": []
+    },
+    {
+     "id": "321",
+     "commit": "9934a8660dc751dafe487e65b92c0090c6927f74",
+     "tests": {
+      "//compiler/syntax/tests:syntax_tests_run": "PASSED"
+     },
+     "problems": []
+    },
+    {
+     "id": "build-id-reset",
+     "commit": "204daf4c230ece8f08d1d0289c73c16d5f9de11d",
+     "tests": {
+      "//compiler/backend/link/tests:link_tests_run": "PASSED"
+     },
+     "problems": []
+    },
+    {
+     "id": "cells-between-comments",
+     "commit": "ee25d6d0ec2c3a169bb509ad2b0a4bf45f52cdd1",
+     "tests": {
+      "//tests/programs:between_comments_test": "PASSED"
+     },
+     "problems": []
+    },
+    {
+     "id": "file-as-stdio",
+     "commit": "5bd8f5cb3f0b8454208035dc9f304530eded6caf",
+     "tests": {
+      "//library/std/tests/system/redirects:redirects_test": "PASSED"
+     },
+     "problems": []
+    },
+    {
+     "id": "guard-lets",
+     "commit": "2538e24c16a57c9cda2e5169c970f6c0874d0864",
+     "tests": {
+      "//tests/dialect/moves:moves_test": "PASSED"
+     },
+     "problems": []
+    },
+    {
+     "id": "hint-before-literal",
+     "commit": "fc2c8fffe6000f8fcd9108aa3248023893c69244",
+     "tests": {
+      "//compiler/syntax/tests:syntax_tests_run": "PASSED",
+      "//tests/errors:messages/misplaced_test": "PASSED",
+      "//tests/errors:messages/misplaced_ghost_test": "PASSED",
+      "//tests/language/lexical:lexical_test": "PASSED"
+     },
+     "problems": []
+    },
+    {
+     "id": "inferred-pointers",
+     "commit": "60f91d18816c35734c7ce8d4301bcb9a171c5dc2",
+     "tests": {
+      "//tests/dialect/inferred_pointers:inferred_pointers_test": "PASSED",
+      "//tests/errors:dialect/inferred_pointers_test": "PASSED"
+     },
+     "problems": []
+    },
+    {
+     "id": "lent-closure-arguments",
+     "commit": "339fd8c2c7becb355922b1914461812f861157a2",
+     "tests": {
+      "//tests/dialect/lent_closure_arguments:lent_closure_arguments_test": "PASSED"
+     },
+     "problems": []
+    },
+    {
+     "id": "one-equals",
+     "commit": "36e92edee32f245ee872ad63ec60a5fa1b84bf6f",
+     "tests": {
+      "//compiler/cli/tests/words:one_equals_test": "PASSED"
+     },
+     "problems": []
+    },
+    {
+     "id": "pinned-copy-fields",
+     "commit": "ee3a561cb083a76e2e673e89314f7a832f583ad1",
+     "tests": {
+      "//compiler/proving/proof-terms/tests/examples/resources/pins/unpin:unpin_test": "PASSED"
+     },
+     "problems": []
+    },
+    {
+     "id": "shrunk-to-nothing",
+     "commit": "d3634e4a428571ba893b2f242be471f7e8f4ff0e",
+     "tests": {
+      "//library/std/tests/alloc/to_nothing:to_nothing_test": "PASSED"
+     },
+     "problems": []
+    },
+    {
+     "id": "tried-never",
+     "commit": "f1d5b94d998781da5272083dd1d03ae00f3ead8f",
+     "tests": {
+      "//tests/dialect/tried_never:tried_never_test": "PASSED",
+      "//tests/dialect/tried_bounds:tried_bounds_test": "PASSED",
+      "//tests/dialect/tried_unit_2021:tried_unit_2021_test": "PASSED"
+     },
+     "problems": []
+    },
+    {
+     "id": "unpinned-lookup",
+     "commit": "1ef0c6ccd9d35ae7818f3428b0ecf24d65bf476e",
+     "tests": {
+      "//tests/dialect/unpinned_lookup:unpinned_lookup_test": "PASSED"
+     },
+     "problems": []
+    }
+   ],
+   "test_result": [
+    "Executed 83 out of 83 tests: 83 tests pass."
+   ]
+  }
+ ]
+}
