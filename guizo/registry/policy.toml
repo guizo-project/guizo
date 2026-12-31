@@ -830,12 +830,18 @@ reason = "Correction derived-projections of guizo/registry/corrections.toml: its
 
 [[divergence]]
 paths = [
-  "rattle/compiler/cli/rattle/src/build/jobs.rt",
   "rattle/compiler/cli/src/steps.rt",
   "rattle/compiler/driver/src/modules.rt",
 ]
 kind = "modified"
 reason = "Correction lossy-casts of guizo/registry/corrections.toml: `as` keeps the low bits in a build that makes no proof."
+
+[[divergence]]
+paths = [
+  "rattle/compiler/cli/rattle/src/build/jobs.rt",
+]
+kind = "modified"
+reason = "Correction lossy-casts of guizo/registry/corrections.toml: `as` keeps the low bits in a build that makes no proof. A debug build with `--baseline` gives the line of each call."
 
 [[divergence]]
 path = "rattle/bazel/proofs.bzl"

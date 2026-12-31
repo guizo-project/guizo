@@ -1,5 +1,6 @@
 // Copyright 2026 Open Rattle contributors
 // SPDX-License-Identifier: Apache-2.0
+// Modified by the Guizo project: the line of each call in a debug build.
 
 //! Where the crate's functions are written, and what their types are, for the tables of a debug build.
 //!
@@ -11,7 +12,7 @@ use crate::back::own_mir::OwnMir;
 use crate::results;
 use crate::session::Session;
 use base::ItemId;
-use debug_info::{DebugInfo, Function};
+use debug_info::{Call, DebugInfo, Function};
 use described::{Describer, Reached};
 use pool::Pool;
 use resolve::Breaks;
@@ -23,8 +24,10 @@ impl Session {
     ///
     /// The crate's MIR has to be there, since the layouts of the types come from it. If it isn't, the
     /// functions have no types.
-    pub fn debug_info(&mut self, pool: &Pool) -> DebugInfo {
-        let mut functions = self.written_functions();
+    ///
+    /// They have their calls only if `has_calls`. A build keeps no typed body, so that checks each again.
+    pub fn debug_info(&mut self, has_calls: bool, pool: &Pool) -> DebugInfo {
+        let mut functions = self.written_functions(has_calls);
         let Ok(made_up) = results::made_up(self, pool) else {
             return in_order(functions, Vec::new());
         };
@@ -47,7 +50,7 @@ impl Session {
         in_order(functions, describer.finish())
     }
 
-    fn written_functions(&self) -> Vec<(ItemId, Function)> {
+    fn written_functions(&self, has_calls: bool) -> Vec<(ItemId, Function)> {
         let items = self.passes.scope.definitions.items();
         let mut functions = Vec::new();
         for module in &self.modules {
@@ -73,11 +76,43 @@ impl Session {
                     line: counted(lines),
                     column: counted(characters),
                     signature: None,
+                    calls: if has_calls {
+                        self.calls_in(member.id, &breaks)
+                    } else {
+                        Vec::new()
+                    },
                 };
                 functions.push((member.id, function));
             }
         }
         functions
+    }
+
+    /// Those in the body of an item. One that a macro wrote is where the macro is called.
+    fn calls_in(&self, id: ItemId, breaks: &Breaks) -> Vec<Call> {
+        let mut calls = Vec::new();
+        let Ok(Some((bodies, expansion))) = self.try_typed_bodies(id) else {
+            return calls;
+        };
+        let Some((_, body)) = bodies.bodies().iter().find(|it| it.0 == id) else {
+            return calls;
+        };
+        for (callee, span) in body.function().calls() {
+            let Some(callee) = self.items().find(callee) else {
+                continue;
+            };
+            let span = match &expansion {
+                Some(it) => it.place(span),
+                None => span,
+            };
+            let (lines, characters) = breaks.before(span.start() as usize);
+            calls.push(Call {
+                callee: String::from(callee.path().as_str()),
+                line: counted(lines),
+                column: counted(characters),
+            });
+        }
+        calls
     }
 }
 

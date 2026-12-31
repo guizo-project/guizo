@@ -1,5 +1,6 @@
 // Copyright 2026 Open Rattle contributors
 // SPDX-License-Identifier: Apache-2.0
+// Modified by the Guizo project: the line of each call in a debug build.
 
 //! `emit_ptx`: writes a crate's kernels as PTX, which NVIDIA's driver compiles for its GPUs. **Nothing here is
 //! proved**, and the compiler's programs that have a verdict don't reach the code that this calls
@@ -87,7 +88,7 @@ fn run(words: &[String]) -> Result<(), String> {
         let result = session.bodies(&pool);
         cli::steps::check_layouts(&arguments, &session)?;
         crates.push(result.map_err(|errors| cli::render::errors(&session, &errors))?);
-        for function in session.debug_info(&pool).functions {
+        for function in session.debug_info(false, &pool).functions {
             let file = if cli::host::splits_at_backslash() {
                 function.file.replace('\\', "/")
             } else {

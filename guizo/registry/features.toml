@@ -1357,8 +1357,8 @@ name = "Names in a debugger or a profile"
 state = "partly"
 origin = "rattle"
 file = "rattle/docs/REFERENCE.md"
-shows = "Executables name their functions, but have no unwind tables, and line tables only at the level of functions"
-note = 'Functions have names, and an inlined function shows as its caller. The compiler that this tree builds also gives the line where each function begins, with `-g`, and not those of its statements.'
+shows = "Executables name their functions, but have no unwind tables, and line tables only of functions and of calls"
+note = 'Functions have names, and an inlined function shows as its caller. The compiler that this tree builds also gives the line where each function begins, with `-g`, and with `--baseline` that of each call of a function by its name. Other statements have no line, and nor does the inside of a function in a faster build.'
 
 [[feature]]
 area = "tools"

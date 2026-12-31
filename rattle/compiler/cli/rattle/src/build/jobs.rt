@@ -353,24 +353,30 @@ fn compile(
     if let Level::Baseline = level {
         let outcome = session.object(pool);
         let object = worded(session, outcome)?;
-        return Ok(Compiled::Code(object, described(session, has_debug_info, pool)));
+        // Its code has each call that the source has, in the same order.
+        return Ok(Compiled::Code(object, described(session, has_debug_info, true, pool)));
     }
     if links_objects {
         // O3 compiles each crate by itself there, so the bodies need the roots that its dependents use.
         let outcome = session.bodies(pool);
         let bodies = worded(session, outcome)?;
         let wanted = mir_library::wanted_by(&bodies);
-        return Ok(Compiled::ToOptimize(bodies, wanted, described(session, has_debug_info, pool)));
+        return Ok(Compiled::ToOptimize(bodies, wanted, described(session, has_debug_info, false, pool)));
     }
     let outcome = session.bodies_in_program(pool);
     let (bodies, wanted) = worded(session, outcome)?;
-    Ok(Compiled::ToOptimize(bodies, wanted, described(session, has_debug_info, pool)))
+    Ok(Compiled::ToOptimize(bodies, wanted, described(session, has_debug_info, false, pool)))
 }
 
 #[never_panics]
-fn described(session: &mut Session, has_debug_info: bool, pool: &Pool) -> DebugInfo {
+fn described(
+    session: &mut Session,
+    has_debug_info: bool,
+    has_calls: bool,
+    pool: &Pool,
+) -> DebugInfo {
     if has_debug_info {
-        session.debug_info(pool)
+        session.debug_info(has_calls, pool)
     } else {
         DebugInfo::new()
     }

@@ -1,6 +1,7 @@
 #!/bin/bash
 # Copyright 2026 Open Rattle contributors
 # SPDX-License-Identifier: Apache-2.0
+# Modified by the Guizo project: the line of each call in a debug build.
 
 # Checks `rattle build -g`. At each level, the program is built with and without the tables, and:
 #  * every loaded segment, and so every byte that the program sees, is the same in both: the whole
@@ -11,6 +12,7 @@
 #    `main`'s does at every level. The thunk of a generic function maps to that function;
 #  * there too, a function's entry has the types of its parameters and its result, and those types have
 #    the fields that the source gives them.
+#  * with `--baseline`, each call that `main` makes maps to the line that it is written on.
 # `lines.py` reads the tables, so no binutils are needed. If `addr2line` is there, it has to agree.
 # Steps and options that can't give line tables refuse `-g`. It runs the programs, so it needs a sandbox.
 set -euo pipefail
@@ -101,6 +103,24 @@ for program in app--baseline.g app--fuel0.g; do
     says type "$program" app::Figure \
         "16, u8 @0: 0 Dot {}, 1 Square {__0: u32 @4}, 2 Named {side: u64 @8, is_big: bool @1}"
 done
+
+# calls FUNCTION TEXT...: the calls of FUNCTION in `main` are on the lines that have each TEXT, in turn.
+calls() {
+    local found wanted=() text
+    for text in "${@:2}"; do
+        wanted+=("$(awk -v text="$text" 'index($0, text) { print NR; exit }' app.rt)")
+    done
+    found=$(python3 -B "$here/lines.py" calls app--baseline.g app::main "$1" | tr ' ' '\n' | cut -d: -f2 | xargs)
+    [[ $found == "${wanted[*]}" ]] || { echo "main calls $1 on the lines $found, not ${wanted[*]}"; exit 1; }
+}
+calls app::square "counter.bump(square(i))"
+calls app::impl-Counter::bump "counter.bump(square(i))"
+calls app::inner::first "if inner::first("
+calls app::look "if look("
+calls app::twice "if doubled!("
+calls app::count_of "if count_of("
+calls app::is_plus "if count_of(" "if count_of("
+calls app::describe "let dot =" "let square =" "let named = describe("
 
 # refuses MESSAGE STEP OPTION...: the step fails with that message.
 refuses() {

@@ -1,11 +1,13 @@
 // Copyright 2026 Open Rattle contributors
 // SPDX-License-Identifier: Apache-2.0
+// Modified by the Guizo project: the line of each call in a debug build.
 
 //! A debug build's tables, in DWARF 5, which tools such as `addr2line`, `gdb` and `perf` read and Linux
 //! doesn't.
 //!
-//! A function that has a position gets one row, at its first instruction: the line and the column of
-//! its name. The statements inside it have no rows yet. Each function is a sequence of its own, so code
+//! A function that has a position gets a row at its first instruction: the line and the column of
+//! its name. If its calls are known, each `call` instruction has a row too, which holds until the next
+//! one. Its other statements have no rows yet. Each function is a sequence of its own, so code
 //! without a position, such as that of a crate that was built before, maps to no line. The rows are in
 //! `.debug_line`, which one compile unit in `.debug_info` points to. That unit spans all of `.text`, and
 //! has the functions with their types (`entries.rt`).
@@ -22,7 +24,7 @@ use super::sections::{
 };
 use crate::Rope;
 use crate::section::Section;
-use debug_info::{DebugInfo, Function};
+use debug_info::{Call, DebugInfo, Function};
 use object::Run;
 use std::collections::HashMap;
 
@@ -31,6 +33,9 @@ const NAMES: [&str; 3] = [".debug_abbrev", ".debug_info", ".debug_line"];
 
 /// From `minimum_instruction_length` to `standard_opcode_lengths`, with a `line_base` of -5.
 const LINE_PARAMETERS: [u8; 18] = [1, 1, 1, 0xfb, 14, 13, 0, 1, 1, 1, 1, 0, 0, 0, 1, 0, 0, 1];
+
+/// The first byte of a `call` to a place that is as far from its end as the next four say.
+const CALL: u8 = 0xe8;
 
 const DW_LNS_COPY: u8 = 1;
 
@@ -91,7 +96,10 @@ pub fn with_lines(file: Rope, info: &DebugInfo, directory: &str) -> Option<Rope>
 
     let found = functions_in(&symbols, &names, index_of(Section::Text), &info.functions);
     let files = files_of(&found, &info.functions);
-    let lines = line_table(&found, &info.functions, &files, directory)?;
+    let code = read(&file, text.offset, text.size)?;
+    let entries = entries_in(&symbols, &names, index_of(Section::Text));
+    let calls = Calls { text, code, entries };
+    let lines = line_table(&found, &info.functions, &calls, &files, directory)?;
     let unit = debug_entries(&found, info, &files, directory, text)?;
 
     // The new sections follow the table, in the order of their headers, and then their names.
@@ -226,6 +234,85 @@ fn read_section(file: &Rope, table: &[u8], index: u16) -> Option<Vec<u8>> {
     read(file, header.offset, header.size)
 }
 
+/// What finds the calls in the code.
+#[derive(Drop)]
+struct Calls<'a> {
+    text: Header,
+    code: Vec<u8>,
+    /// The function that starts at each address.
+    entries: HashMap<u64, &'a str>,
+}
+
+fn entries_in<'a>(symbols: &[u8], names: &'a [u8], text: u16) -> HashMap<u64, &'a str> {
+    let mut entries = HashMap::new();
+    for entry in symbols.chunks(SYMBOL_BYTES as usize) {
+        if let Some(kind) = number(entry, 4, 1)
+            && kind % 16 == STT_FUNC as usize
+            && number(entry, 6, 2) == Some(usize::from(text))
+            && let Some(start) = number(entry, 0, 4)
+            && let Some(address) = number(entry, 8, 8)
+            && let Some(name) = name_at(names, start)
+        {
+            entries.insert(address as u64, function_of(name));
+        }
+    }
+    entries
+}
+
+impl<'a> Calls<'a> {
+    /// The address of each `call` in a function's code, and what it calls.
+    fn made_by(&self, found: &Found) -> Vec<(u64, &'a str)> {
+        let (mut made, start) = (Vec::new(), found.0.saturating_sub(self.text.address) as usize);
+        for at in start..start.saturating_add(found.1 as usize) {
+            if self.code.get(at) == Some(&CALL)
+                && let Some(distance) = number(&self.code, at.saturating_add(1), 4)
+            {
+                let address = self.text.address.saturating_add(at as u64);
+                let distance = distance as u64;
+                // It has a sign, and 32 bits.
+                let back = if distance >= 1 << 31 { 1u64 << 32 } else { 0 };
+                let to = address.wrapping_add(5).wrapping_add(distance).wrapping_sub(back);
+                if let Some(name) = self.entries.get(&to) {
+                    made.push((address, *name));
+                }
+            }
+        }
+        made
+    }
+
+    /// Each `call` whose place in the source is known. Those of one function are left out if the code has
+    /// more or fewer of them than the source.
+    fn placed<'b>(&self, found: &Found, function: &'b Function) -> Vec<(u64, &'b Call)> {
+        let mut placed = Vec::new();
+        if function.calls.is_empty() {
+            return placed;
+        }
+        let made = self.made_by(found);
+        let mut in_code: HashMap<&str, usize> = HashMap::new();
+        for it in &made {
+            *in_code.entry(it.1).or_insert(0) += 1;
+        }
+        let mut in_source: HashMap<&str, Vec<&'b Call>> = HashMap::new();
+        for call in &function.calls {
+            in_source.entry(call.callee.as_str()).or_insert(Vec::new()).push(call);
+        }
+        let mut passed: HashMap<&str, usize> = HashMap::new();
+        for (address, name) in &made {
+            let Some(written) = in_source.get(name) else {
+                continue;
+            };
+            let before = passed.entry(*name).or_insert(0);
+            if in_code.get(name) == Some(&written.len())
+                && let Some(call) = written.get(*before)
+            {
+                placed.push((*address, *call));
+            }
+            *before += 1;
+        }
+        placed
+    }
+}
+
 /// The functions in `.text` that are described, by address. Of two that overlap, the first stays.
 fn functions_in(symbols: &[u8], names: &[u8], text: u16, functions: &[Function]) -> Vec<Found> {
     let mut by_name = HashMap::new();
@@ -331,6 +418,7 @@ pub(super) fn file_number(files: &[&str], file: &str) -> u64 {
 fn line_table(
     found: &[Found],
     functions: &[Function],
+    calls: &Calls<'_>,
     files: &[&str],
     directory: &str,
 ) -> Option<Vec<u8>> {
@@ -355,6 +443,7 @@ fn line_table(
                 &mut program,
                 it,
                 function,
+                &calls.placed(it, function),
                 file_number(files, &function.file),
             );
         }
@@ -371,8 +460,14 @@ fn line_table(
     Some(table)
 }
 
-/// A function's row, and the end of its code.
-fn put_sequence(out: &mut Vec<u8>, found: &Found, function: &Function, file: u64) {
+/// A function's row, those of its calls, and the end of its code.
+fn put_sequence(
+    out: &mut Vec<u8>,
+    found: &Found,
+    function: &Function,
+    calls: &[(u64, &Call)],
+    file: u64,
+) {
     out.extend_from_slice(&[0, 9, DW_LNE_SET_ADDRESS]);
     put_u64s(out, &[found.0]);
     out.push(DW_LNS_SET_FILE);
@@ -382,8 +477,19 @@ fn put_sequence(out: &mut Vec<u8>, found: &Found, function: &Function, file: u64
     out.push(DW_LNS_ADVANCE_LINE);
     put_signed(out, u64::from(function.line.saturating_sub(1)));
     out.push(DW_LNS_COPY);
+    let (mut at, mut line) = (found.0, function.line);
+    for (address, call) in calls {
+        out.push(DW_LNS_ADVANCE_PC);
+        put_unsigned(out, address.saturating_sub(at));
+        out.push(DW_LNS_SET_COLUMN);
+        put_unsigned(out, u64::from(call.column));
+        out.push(DW_LNS_ADVANCE_LINE);
+        put_signed(out, u64::from(call.line).wrapping_sub(u64::from(line)));
+        out.push(DW_LNS_COPY);
+        (at, line) = (*address, call.line);
+    }
     out.push(DW_LNS_ADVANCE_PC);
-    put_unsigned(out, found.1);
+    put_unsigned(out, found.0.saturating_add(found.1).saturating_sub(at));
     out.extend_from_slice(&[0, 1, DW_LNE_END_SEQUENCE]);
 }
 

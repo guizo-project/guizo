@@ -1,5 +1,6 @@
 # Copyright 2026 Open Rattle contributors
 # SPDX-License-Identifier: Apache-2.0
+# Modified by the Guizo project: the line of each call in a debug build.
 
 """Just enough of an ELF and DWARF 5 reader to check the tables of `rattle build -g`, so the test
 needs no binutils.
@@ -10,6 +11,7 @@ needs no binutils.
                                    or after
     lines.py unloaded FILE         the .debug_* sections; fails if a segment shows one, or one is missing
     lines.py line FILE SYMBOL      the file, line and column of the row at the function SYMBOL's address
+    lines.py calls FILE SYMBOL TO  the rows at the calls of the function TO in the code of SYMBOL
     lines.py symbols FILE          each function symbol and its address
     lines.py function FILE SYMBOL  the parameters' types and the result's of the function at SYMBOL's address
     lines.py type FILE TYPE        the size of a type, and the place and type of each field, or its numbers
@@ -216,6 +218,21 @@ def line_at(elf, address):
     return None
 
 
+def calls(elf, symbol, callee):
+    """The address of each `call` in the code of `symbol` to the code of `callee`, or to its thunk."""
+    text, header = elf.section(".text")
+    placed = list(elf.functions())
+    to = {address for name, address, _ in placed if name in (callee, callee + ".thunk")}
+    for name, address, size in placed:
+        if name == symbol:
+            for at in range(address, address + size):
+                offset = at - header["address"]
+                if text[offset] == 0xE8:
+                    (distance,) = struct.unpack_from("<i", text, offset + 1)
+                    if at + 5 + distance in to:
+                        yield at
+
+
 class Entry:
     """An entry of .debug_info: its place, tag, attributes, parent and children."""
 
@@ -374,6 +391,8 @@ def main(arguments):
                 print(line_at(elf, address))
                 return
         sys.exit(f"no function is named {arguments[2]}")
+    elif command == "calls":
+        print(" ".join(line_at(elf, address) for address in calls(elf, arguments[2], arguments[3])))
     elif command == "function":
         for name, address, _ in elf.functions():
             if name == arguments[2]:

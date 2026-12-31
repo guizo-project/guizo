@@ -1,5 +1,6 @@
 // Copyright 2026 Open Rattle contributors
 // SPDX-License-Identifier: Apache-2.0
+// Modified by the Guizo project: the line of each call in a debug build.
 
 //! What a debug build tells a debugger about a program's functions and their types.
 //!
@@ -30,6 +31,16 @@ pub struct Function {
     pub column: u32,
     /// `None` for a generic function, whose code serves many types.
     pub signature: Option<Signature>,
+    /// In the order of its code, if nothing was inlined into it, and else empty.
+    pub calls: Vec<Call>,
+}
+
+/// A call of a function by its name, and where it is written, from 1.
+#[derive(Drop)]
+pub struct Call {
+    pub callee: String,
+    pub line: u32,
+    pub column: u32,
 }
 
 #[derive(Drop)]

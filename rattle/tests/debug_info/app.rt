@@ -1,5 +1,6 @@
 // Copyright 2026 Open Rattle contributors
 // SPDX-License-Identifier: Apache-2.0
+// Modified by the Guizo project: the line of each call in a debug build.
 
 //! A program whose functions `lines.sh` looks up in its line table: a free function, a method, a generic
 //! function in a module and `main`. It also looks up what `describe` and `look` take and give, and those types.
@@ -99,6 +100,16 @@ mod inner {
     }
 }
 
+fn twice(x: u64) -> u64 {
+    black_box(x).wrapping_mul(2)
+}
+
+macro_rules! doubled {
+    ($x:expr) => {
+        twice($x)
+    };
+}
+
 fn main() -> u8 {
     let mut counter = Counter { total: 0 };
     let mut i = 0;
@@ -110,6 +121,9 @@ fn main() -> u8 {
         return 1;
     }
     if look(black_box(&(3, 1)), black_box(&Held { item: 'r', count: 4 })) != 7 {
+        return 1;
+    }
+    if doubled!(black_box(4)) != 8 {
         return 1;
     }
     let late = Late { count: 5 };
